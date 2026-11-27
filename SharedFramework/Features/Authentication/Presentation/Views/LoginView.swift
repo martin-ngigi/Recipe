@@ -57,7 +57,6 @@ struct LoginView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.top, 4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 32, trailing: 0))
                 .listRowSeparator(.hidden)
@@ -428,19 +427,6 @@ struct LoginView: View {
                 )
             }
         )
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func primaryActionButtonStyle() -> some View {
-        if #available(iOS 26, *) {
-            self.buttonStyle(.glassProminent)
-        } else {
-            self
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.roundedRectangle(radius: Guidelines.cornerRadius))
-        }
     }
 }
 

@@ -26,9 +26,6 @@ struct RegisterView: View {
     @State private var successCount = 0
     @State private var failureCount = 0
 
-    // Scales with Dynamic Type so the illustration never crowds the form.
-    @ScaledMetric(relativeTo: .largeTitle) private var illustrationSize: CGFloat = 100
-
     private var isRegistering: Bool { registerViewModel.registeState == .isLoading }
     private var isGoogleLoading: Bool { loginViewModel.loginState == .isLoading }
     private var nameError: String { registerViewModel.registerErrors["name"] ?? "" }
@@ -37,17 +34,148 @@ struct RegisterView: View {
 
     var body: some View {
         List {
-            headerSection
-            credentialsSection
-            registerSection
-            socialSection
+            Section {
+                VStack(spacing: 16) {
+                    Image("login_illustration")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 160, height: 160)
+                        .accessibilityHidden(true)
+
+                    VStack(spacing: 4) {
+                        Text("Create your account")
+                            .font(.largeTitle.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+
+                        Text("Glad that you are ready to join us!")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 32, trailing: 0))
+                .listRowSeparator(.hidden)
+            }
+
+            Section {
+                FormFieldRow(
+                    kind: .text,
+                    text: $registerViewModel.name,
+                    title: "First and last name",
+                    placeholder: "First and last name",
+                    systemImage: "person.fill",
+                    errorMessage: nameError,
+                    isFocused: focusedInputField == .name,
+                    textContentType: .name,
+                    autocapitalization: .words,
+                    submitLabel: .next,
+                    onSubmit: { focusedInputField = .email },
+                    onTextChange: { registerViewModel.updateName(value: $0) }
+                )
+                .focused($focusedInputField, equals: .name)
+
+                FormFieldRow(
+                    kind: .text,
+                    text: $registerViewModel.email,
+                    title: "Email",
+                    placeholder: "Email",
+                    systemImage: "envelope.fill",
+                    errorMessage: emailError,
+                    isFocused: focusedInputField == .email,
+                    keyboardType: .emailAddress,
+                    textContentType: .emailAddress,
+                    submitLabel: .next,
+                    onSubmit: { focusedInputField = .password },
+                    onTextChange: { registerViewModel.updateEmail(value: $0) }
+                )
+                .focused($focusedInputField, equals: .email)
+
+                FormFieldRow(
+                    kind: .secure,
+                    text: $registerViewModel.password,
+                    title: "Password",
+                    placeholder: "Password",
+                    systemImage: "lock.fill",
+                    errorMessage: passwordError,
+                    isFocused: focusedInputField == .password,
+                    isRevealed: !registerViewModel.isSecure,
+                    textContentType: .newPassword, 
+                    submitLabel: .go,
+                    onSubmit: { register() },
+                    onToggleReveal: { toggleRevealPassword() },
+                    onTextChange: { registerViewModel.updatePassword(value: $0) }
+                )
+                .focused($focusedInputField, equals: .password)
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !nameError.isEmpty { FormErrorLabel(message: nameError) }
+                    if !emailError.isEmpty { FormErrorLabel(message: emailError) }
+                    if !passwordError.isEmpty { FormErrorLabel(message: passwordError) }
+                }
+                .animation(
+                    reduceMotion ? nil : .easeOut(duration: 0.2),
+                    value: nameError + emailError + passwordError
+                )
+            }
+            
+            Section{
+                CustomButton(
+                    buttonName: "Register",
+                    isDisabled: !registerViewModel.isRegisterEnabled,
+                    isLoading: isRegistering,
+                    onTap: {
+                        register()
+                    }
+                )
+            } footer: {
+                HStack(spacing: 4) {
+                    
+                    Text("Already have an account?")
+
+                    Text("Log in")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.theme.primaryColor)
+                        .tappableArea(
+                            onTap: {
+                                router.pop()
+                            }
+                        )
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+            
+            Section {
+                HStack(spacing: 16) {
+                    socialButton(title: "Sign up with Apple", image: "apple") {
+                        showComingSoon(provider: "Apple")
+                    }
+                    socialButton(title: "Sign up with Google", image: "google") {
+                        googleSignUp()
+                    }
+                    socialButton(title: "Sign up with Facebook", image: "facebook") {
+                        showComingSoon(provider: "Facebook")
+                    }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } header: {
+                Text("Or sign up with")
+                    .textCase(nil)
+                    .frame(maxWidth: .infinity)
+            }
+            
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(.basedOnSize)
         .allowsHitTesting(!isRegistering && !isGoogleLoading)
-        .frame(maxWidth: 520)  // readable on iPad / landscape
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .sensoryFeedback(.success, trigger: successCount)
@@ -58,7 +186,6 @@ struct RegisterView: View {
                 dismiss()
             }
         )
-        // Only the Google flow uses the full-screen overlay; registering shows a spinner in the button.
         .fullScreenProgressOverlay(isShowing: isGoogleLoading)
         .overlay {
             CustomPushNotificationView(
@@ -82,165 +209,9 @@ struct RegisterView: View {
                 }
             )
         }
+
     }
 
-    // MARK: - Sections
-
-    private var headerSection: some View {
-        Section {
-            VStack(spacing: 12) {
-                Image("login_illustration")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: illustrationSize, height: illustrationSize)
-                    .accessibilityHidden(true)  // decorative
-
-                VStack(spacing: 4) {
-                    Text("Create your account")
-                        .font(.largeTitle.bold())
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-
-                    Text("Glad that you are ready to join us!")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-            .listRowSeparator(.hidden)
-        }
-    }
-
-    private var credentialsSection: some View {
-        Section {
-            FormFieldRow(
-                kind: .text,
-                text: $registerViewModel.name,
-                title: "First and last name",
-                placeholder: "First and last name",
-                systemImage: "person.fill",
-                errorMessage: nameError,
-                isFocused: focusedInputField == .name,
-                textContentType: .name,
-                autocapitalization: .words,
-                submitLabel: .next,
-                onSubmit: { focusedInputField = .email },
-                onTextChange: { registerViewModel.updateName(value: $0) }
-            )
-            .focused($focusedInputField, equals: .name)
-
-            FormFieldRow(
-                kind: .text,
-                text: $registerViewModel.email,
-                title: "Email",
-                placeholder: "Email",
-                systemImage: "envelope.fill",
-                errorMessage: emailError,
-                isFocused: focusedInputField == .email,
-                keyboardType: .emailAddress,
-                textContentType: .emailAddress,
-                submitLabel: .next,
-                onSubmit: { focusedInputField = .password },
-                onTextChange: { registerViewModel.updateEmail(value: $0) }
-            )
-            .focused($focusedInputField, equals: .email)
-
-            FormFieldRow(
-                kind: .secure,
-                text: $registerViewModel.password,
-                title: "Password",
-                placeholder: "Password",
-                systemImage: "lock.fill",
-                errorMessage: passwordError,
-                isFocused: focusedInputField == .password,
-                isRevealed: !registerViewModel.isSecure,
-                textContentType: .newPassword,  // offers a strong password via AutoFill
-                submitLabel: .go,
-                onSubmit: { register() },
-                onToggleReveal: { toggleRevealPassword() },
-                onTextChange: { registerViewModel.updatePassword(value: $0) }
-            )
-            .focused($focusedInputField, equals: .password)
-        } footer: {
-            VStack(alignment: .leading, spacing: 4) {
-                if !nameError.isEmpty { FormErrorLabel(message: nameError) }
-                if !emailError.isEmpty { FormErrorLabel(message: emailError) }
-                if !passwordError.isEmpty { FormErrorLabel(message: passwordError) }
-            }
-            .animation(
-                reduceMotion ? nil : .easeOut(duration: 0.2),
-                value: nameError + emailError + passwordError
-            )
-        }
-    }
-
-    private var registerSection: some View {
-        Section {
-            Button {
-                register()
-            } label: {
-                Group {
-                    if isRegistering {
-                        ProgressView().tint(.white)
-                    } else {
-                        Text("Register")
-                    }
-                }
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 28)
-            }
-            .primaryActionButtonStyle()
-            .controlSize(.large)
-            .tint(Color.theme.primaryColor)
-            .disabled(!registerViewModel.isRegisterEnabled)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        } footer: {
-            HStack(spacing: 4) {
-                Text("Already have an account?")
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    router.pop()
-                } label: {
-                    Text("Log in")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.theme.primaryColor)
-                }
-                .buttonStyle(.plain)
-            }
-            .font(.subheadline)
-            .frame(maxWidth: .infinity, minHeight: 44)
-        }
-    }
-
-    private var socialSection: some View {
-        Section {
-            HStack(spacing: 12) {
-                socialButton(title: "Sign up with Apple", image: "apple") {
-                    showComingSoon(provider: "Apple")
-                }
-                socialButton(title: "Sign up with Google", image: "google") {
-                    googleSignUp()
-                }
-                socialButton(title: "Sign up with Facebook", image: "facebook") {
-                    showComingSoon(provider: "Facebook")
-                }
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        } header: {
-            Text("Or sign up with")
-                .textCase(nil)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    // MARK: - Builders
 
     private func socialButton(title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -257,9 +228,6 @@ struct RegisterView: View {
         .accessibilityLabel(Text(title))
     }
 
-    // MARK: - Actions
-
-    /// Swapping SecureField <-> TextField drops focus, so restore it after the swap.
     private func toggleRevealPassword() {
         let wasFocused = focusedInputField == .password
         registerViewModel.isSecure.toggle()
@@ -400,22 +368,6 @@ struct RegisterView: View {
                 }
             )
         )
-    }
-}
-
-// MARK: - Styling helpers
-
-private extension View {
-    /// Liquid Glass prominent button on iOS 26+, bordered-prominent before that.
-    @ViewBuilder
-    func primaryActionButtonStyle() -> some View {
-        if #available(iOS 26, *) {
-            self.buttonStyle(.glassProminent)
-        } else {
-            self
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.roundedRectangle(radius: Guidelines.cornerRadius))
-        }
     }
 }
 
