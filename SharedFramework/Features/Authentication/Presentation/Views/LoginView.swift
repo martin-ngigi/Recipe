@@ -28,9 +28,6 @@ struct LoginView: View {
     @State private var successCount = 0
     @State private var failureCount = 0
 
-    // Scales with Dynamic Type so the illustration never crowds the form.
-    @ScaledMetric(relativeTo: .largeTitle) private var illustrationSize: CGFloat = 110
-
     let content = "LoginView"
 
     private var isLoading: Bool { loginViewModel.loginState == .isLoading }
@@ -39,17 +36,152 @@ struct LoginView: View {
 
     var body: some View {
         List {
-            headerSection
-            credentialsSection
-            loginSection
-            socialSection
+            Section {
+                VStack(spacing: 16) {
+                    Image("login_illustration")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 160, height: 160)
+                        .accessibilityHidden(true)
+
+                    VStack(spacing: 4) {
+                        Text("Welcome back")
+                            .font(.largeTitle.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+
+                        Text("Log in to pick up where you left off.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 32, trailing: 0))
+                .listRowSeparator(.hidden)
+            }
+
+            Section {
+                FormFieldRow(
+                    kind: .text,
+                    text: $loginViewModel.email,
+                    title: "Username or email",
+                    placeholder: "Email or username",
+                    systemImage: "envelope.fill",
+                    errorMessage: emailError,
+                    isFocused: focusedInputField == .email,
+                    keyboardType: .emailAddress,
+                    textContentType: .username,
+                    submitLabel: .next,
+                    onSubmit: { focusedInputField = .password },
+                    onTextChange: { loginViewModel.updateEmail(value: $0) }
+                )
+                .focused($focusedInputField, equals: .email)
+
+                FormFieldRow(
+                    kind: .secure,
+                    text: $loginViewModel.password,
+                    title: "Password",
+                    placeholder: "Password",
+                    systemImage: "lock.fill",
+                    errorMessage: passwordError,
+                    isFocused: focusedInputField == .password,
+                    isRevealed: !loginViewModel.isSecure,
+                    textContentType: .password,
+                    submitLabel: .go,
+                    onSubmit: { login() },
+                    onToggleReveal: { toggleRevealPassword() },
+                    onTextChange: { loginViewModel.updatePassword(value: $0) }
+                )
+                .focused($focusedInputField, equals: .password)
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !emailError.isEmpty {
+                        FormErrorLabel(message: emailError)
+                    }
+                    if !passwordError.isEmpty {
+                        FormErrorLabel(message: passwordError)
+                    }
+
+                    HStack {
+                        Spacer()
+                        
+                        Text("Forgot password?")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.theme.primaryColor)
+                            .tappableArea(
+                                onTap: {
+                                    focusedInputField = nil
+                                    loginViewModel.updateIsShowSheet(value: true)
+                                    loginViewModel.updateLoginSheets(value: .RESET_PASSWORD)
+                                    MyFirebaseAnalytics.shared.logEvent(title: "show_reset_password", contentType: content)
+                                }
+                            )
+                    }
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: emailError + passwordError)
+            }
+            
+            
+            
+            Section {
+                CustomButton(
+                    buttonName: "Login",
+                    isDisabled: !loginViewModel.isLoginEnabled,
+                    isLoading: isLoading,
+                    
+                    onTap: {
+                        login()
+                    }
+                )
+            } footer: {
+                HStack(spacing: 4) {
+                    Text("Don't have an account?")
+
+                    Text("Create one")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.theme.primaryColor)
+                        .tappableArea(
+                            onTap: {
+                                MyFirebaseAnalytics.shared.logEvent(title: "navigete_to_register", contentType: content)
+                                router.push(.register(isBackButtonHidden: false))
+                            }
+                        )
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+            
+            Section {
+                HStack(spacing: 16) {
+                    socialButton(title: "Continue with Apple", image: "apple") {
+                        showComingSoon(provider: "Apple", analyticsKey: "apple")
+                    }
+                    socialButton(title: "Continue with Google", image: "google") {
+                        googleLogin()
+                    }
+                    socialButton(title: "Continue with Facebook", image: "facebook") {
+                        showComingSoon(provider: "Facebook", analyticsKey: "facebook")
+                    }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } header: {
+                Text("Or continue with")
+                    .textCase(nil)
+                    .frame(maxWidth: .infinity)
+            }
+            
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(.basedOnSize)
         .allowsHitTesting(!isLoading)
-        .frame(maxWidth: 520)  // readable on iPad / landscape
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .sensoryFeedback(.success, trigger: successCount)
@@ -96,173 +228,13 @@ struct LoginView: View {
         )
     }
 
-    // MARK: - Sections
-
-    /// Hero: illustration + title, sitting directly on the grouped background.
-    private var headerSection: some View {
-        Section {
-            VStack(spacing: 12) {
-                Image("login_illustration")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: illustrationSize, height: illustrationSize)
-                    .accessibilityHidden(true)  // decorative
-
-                VStack(spacing: 4) {
-                    Text("Welcome back")
-                        .font(.largeTitle.bold())
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-
-                    Text("Log in to pick up where you left off.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-            .listRowSeparator(.hidden)
-        }
-    }
-
-    private var credentialsSection: some View {
-        Section {
-            FormFieldRow(
-                kind: .text,
-                text: $loginViewModel.email,
-                title: "Username or email",
-                placeholder: "Email or username",
-                systemImage: "envelope.fill",
-                errorMessage: emailError,
-                isFocused: focusedInputField == .email,
-                keyboardType: .emailAddress,
-                textContentType: .username,
-                submitLabel: .next,
-                onSubmit: { focusedInputField = .password },
-                onTextChange: { loginViewModel.updateEmail(value: $0) }
-            )
-            .focused($focusedInputField, equals: .email)
-
-            FormFieldRow(
-                kind: .secure,
-                text: $loginViewModel.password,
-                title: "Password",
-                placeholder: "Password",
-                systemImage: "lock.fill",
-                errorMessage: passwordError,
-                isFocused: focusedInputField == .password,
-                isRevealed: !loginViewModel.isSecure,
-                textContentType: .password,
-                submitLabel: .go,
-                onSubmit: { login() },
-                onToggleReveal: { toggleRevealPassword() },
-                onTextChange: { loginViewModel.updatePassword(value: $0) }
-            )
-            .focused($focusedInputField, equals: .password)
-        } footer: {
-            VStack(alignment: .leading, spacing: 4) {
-                if !emailError.isEmpty {
-                    FormErrorLabel(message: emailError)
-                }
-                if !passwordError.isEmpty {
-                    FormErrorLabel(message: passwordError)
-                }
-
-                HStack {
-                    Spacer()
-                    Button {
-                        focusedInputField = nil
-                        loginViewModel.updateIsShowSheet(value: true)
-                        loginViewModel.updateLoginSheets(value: .RESET_PASSWORD)
-                        MyFirebaseAnalytics.shared.logEvent(title: "show_reset_password", contentType: content)
-                    } label: {
-                        Text("Forgot password?")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(Color.theme.primaryColor)
-                            .frame(minHeight: 44)  // HIG minimum tap target
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: emailError + passwordError)
-        }
-    }
-
-    private var loginSection: some View {
-        Section {
-            Button {
-                login()
-            } label: {
-                Group {
-                    if isLoading {
-                        ProgressView().tint(.white)
-                    } else {
-                        Text("Log In")
-                    }
-                }
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 28)
-            }
-            .primaryActionButtonStyle()
-            .controlSize(.large)
-            .tint(Color.theme.primaryColor)
-            .disabled(!loginViewModel.isLoginEnabled)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        } footer: {
-            HStack(spacing: 4) {
-                Text("Don't have an account?")
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    MyFirebaseAnalytics.shared.logEvent(title: "navigete_to_register", contentType: content)
-                    router.push(.register(isBackButtonHidden: false))
-                } label: {
-                    Text("Create one")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.theme.primaryColor)
-                }
-                .buttonStyle(.plain)
-            }
-            .font(.subheadline)
-            .frame(maxWidth: .infinity, minHeight: 44)
-        }
-    }
-
-    private var socialSection: some View {
-        Section {
-            HStack(spacing: 12) {
-                socialButton(title: "Continue with Apple", image: "apple") {
-                    showComingSoon(provider: "Apple", analyticsKey: "apple")
-                }
-                socialButton(title: "Continue with Google", image: "google") {
-                    googleLogin()
-                }
-                socialButton(title: "Continue with Facebook", image: "facebook") {
-                    showComingSoon(provider: "Facebook", analyticsKey: "facebook")
-                }
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        } header: {
-            Text("Or continue with")
-                .textCase(nil)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    // MARK: - Builders
 
     private func socialButton(title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(image)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 24, height: 24)
+                .frame(width: 32, height: 32)
                 .frame(maxWidth: .infinity, minHeight: 28)
         }
         .buttonStyle(.bordered)
@@ -296,9 +268,7 @@ struct LoginView: View {
         .presentationDragIndicator(.visible)
     }
 
-    // MARK: - Actions
 
-    /// Swapping SecureField <-> TextField drops focus, so restore it after the swap.
     private func toggleRevealPassword() {
         let wasFocused = focusedInputField == .password
         loginViewModel.isSecure.toggle()
@@ -318,7 +288,6 @@ struct LoginView: View {
     private func login() {
         guard !isLoading else { return }
         guard loginViewModel.isLoginEnabled else {
-            // Reached via the keyboard's Go key with invalid input.
             focusFirstInvalidField()
             failureCount += 1
             return
@@ -462,10 +431,7 @@ struct LoginView: View {
     }
 }
 
-// MARK: - Styling helpers
-
 private extension View {
-    /// Liquid Glass prominent button on iOS 26+, bordered-prominent before that.
     @ViewBuilder
     func primaryActionButtonStyle() -> some View {
         if #available(iOS 26, *) {
