@@ -214,6 +214,18 @@ extension View {
     }
 }
 
+#Preview ("With Names"){
+    NavigationStack{
+        VStack{}
+            .customToolbar(
+                title: "Steve Jobs",
+                backName: "Cancel",
+                dismissName: "Edit",
+                isDismissLoading: false
+            )
+    }
+}
+
 #Preview("Menu") {
     NavigationStack {
         List {
