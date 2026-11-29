@@ -193,9 +193,8 @@ func authRoutes(_ route: Route) -> some View {
         )
         .navigationBarBackButtonHidden()
 
-    case .register(let isBackButtonHidden):
-        RegisterView(isBackButtonHidden: isBackButtonHidden)
-            .navigationBarBackButtonHidden()
+    case .register:
+        RegisterView()
 
     default:
         EmptyView()

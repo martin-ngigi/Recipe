@@ -14,7 +14,6 @@
 import SwiftUI
 
 struct RegisterView: View {
-    let isBackButtonHidden: Bool
     @Environment(\.dismiss) var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject var router: Router
@@ -138,11 +137,7 @@ struct RegisterView: View {
                     Text("Log in")
                         .fontWeight(.semibold)
                         .foregroundStyle(Color.theme.primaryColor)
-                        .tappableArea(
-                            onTap: {
-                                router.pop()
-                            }
-                        )
+                        .tappableArea(onTap: { dismiss() })
                 }
                 .font(.subheadline)
                 .frame(maxWidth: .infinity)
@@ -373,7 +368,7 @@ struct RegisterView: View {
 
 #Preview {
     NavigationStack {
-        RegisterView(isBackButtonHidden: true)
+        RegisterView()
             .environmentObject(Router())
     }
 }

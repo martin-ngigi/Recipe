@@ -25,72 +25,80 @@ struct ResetPasswordSheet: View {
     var onSubmit: () -> Void
 
     var body: some View {
-        Form{
-            Section{
-                FormFieldRow(
-                    kind: .text,
-                    text: $email,
-                    title: "Username or email",
-                    placeholder: "Email",
-                    systemImage: "envelope.fill",
-                    errorMessage: resetEmailErrors["resetEmail"] ?? "",
-                    isFocused: true,
-                    keyboardType: .emailAddress,
-                    textContentType: .username,
-                    submitLabel: .next,
-                    onSubmit: {
-                        onSubmit()
-                    },
-                    onTextChange: { newEmail in
-                        onEmailChange(newEmail)
-                    }
-                )
-            } footer: {
-                Text("Please enter your email address to receive password reset instructions.")
-            }
+        NavigationStack{
+            Form{
+                Section{
+                    FormFieldRow(
+                        kind: .text,
+                        text: $email,
+                        title: "Username or email",
+                        placeholder: "Email",
+                        systemImage: "envelope.fill",
+                        errorMessage: resetEmailErrors["resetEmail"] ?? "",
+                        isFocused: true,
+                        keyboardType: .emailAddress,
+                        textContentType: .username,
+                        submitLabel: .next,
+                        onSubmit: {
+                            if isEmailValid{
+                                onSubmit()
+                            }
+                        },
+                        onTextChange: { newEmail in
+                            onEmailChange(newEmail)
+                        }
+                    )
+                } footer: {
+                    Text("Please enter your email address to receive password reset instructions.")
+                }
 
-        }
-        .customToolbar(
-            title: "Reset Password",
-            backIcon: "xmark",
-            confirmIcon: "checkmark",
-            isConfirmDisabled: !isEmailValid,
-            isConfirmLoading: isLoading,
-            onTapBack: {
-                
             }
-        )
-        .overlay {
-            CustomPushNotificationView(
-                data: popNotificationData,
-                isPresented: $isPopNotificationPresented
+            .customToolbar(
+                title: "Reset Password",
+                backIcon: "xmark",
+                confirmIcon: "checkmark",
+                isConfirmDisabled: !isEmailValid,
+                isConfirmLoading: isLoading,
+                onTapBack: {
+                    
+                },
+                dismissAction: {
+                    onDismiss()
+                },
+                confirmAction: {
+                    onSubmit()
+                }
             )
+            .overlay {
+                CustomPushNotificationView(
+                    data: popNotificationData,
+                    isPresented: $isPopNotificationPresented
+                )
+            }
         }
     }
 }
 
 #Preview {
-    NavigationStack{
-        ResetPasswordSheet(
-            email: .constant(""),
-            resetEmailErrors: [:],
-            popNotificationData: PopNotificationData(
-                title: "Success",
-                message: "You have been authentication successfully using Google.",
-                type: .success
-            ),
-            isPopNotificationPresented: .constant(false),
-            isEmailValid: true,
-            isLoading: false,
-            onEmailChange: { _ in
+    ResetPasswordSheet(
+        email: .constant(""),
+        resetEmailErrors: [:],
+        popNotificationData: PopNotificationData(
+            title: "Success",
+            message: "You have been authentication successfully using Google.",
+            type: .success
+        ),
+        isPopNotificationPresented: .constant(false),
+        isEmailValid: true,
+        isLoading: false,
+        onEmailChange: { _ in
 
-            },
-            onDismiss: {
+        },
+        onDismiss: {
 
-            },
-            onSubmit: {
+        },
+        onSubmit: {
 
-            }
-        )
-    }
+        }
+    )
 }

@@ -49,7 +49,7 @@ struct LoginView: View {
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-
+                        
                         Text("Log in to pick up where you left off.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -61,13 +61,13 @@ struct LoginView: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 32, trailing: 0))
                 .listRowSeparator(.hidden)
             }
-
+            
             Section {
                 FormFieldRow(
                     kind: .text,
                     text: $loginViewModel.email,
-                    title: "Username or email",
-                    placeholder: "Email or username",
+                    title: "Email",
+                    placeholder: "Email",
                     systemImage: "envelope.fill",
                     errorMessage: emailError,
                     isFocused: focusedInputField == .email,
@@ -78,7 +78,7 @@ struct LoginView: View {
                     onTextChange: { loginViewModel.updateEmail(value: $0) }
                 )
                 .focused($focusedInputField, equals: .email)
-
+                
                 FormFieldRow(
                     kind: .secure,
                     text: $loginViewModel.password,
@@ -103,7 +103,7 @@ struct LoginView: View {
                     if !passwordError.isEmpty {
                         FormErrorLabel(message: passwordError)
                     }
-
+                    
                     HStack {
                         Spacer()
                         
@@ -138,14 +138,14 @@ struct LoginView: View {
             } footer: {
                 HStack(spacing: 4) {
                     Text("Don't have an account?")
-
+                    
                     Text("Create one")
                         .fontWeight(.semibold)
                         .foregroundStyle(Color.theme.primaryColor)
                         .tappableArea(
                             onTap: {
                                 MyFirebaseAnalytics.shared.logEvent(title: "navigete_to_register", contentType: content)
-                                router.push(.register(isBackButtonHidden: false))
+                                router.push(.register)
                             }
                         )
                 }
@@ -199,7 +199,7 @@ struct LoginView: View {
         }
         .onAppear {
             MyFirebaseAnalytics.shared.logEvent(title: "login_appear", contentType: content)
-
+            
             os.Logger().debug("DEBUG: LocalState.isLogedIn \(LocalState.isLogedIn)")
             if LocalState.isLogedIn {
                 onLoginSuccess()
@@ -431,11 +431,9 @@ struct LoginView: View {
 }
 
 #Preview {
-    NavigationStack {
-        LoginView(
-            onLoginSuccess: {},
-            onLoginFailure: { _ in }
-        )
-        .environmentObject(Router())
-    }
+    LoginView(
+        onLoginSuccess: {},
+        onLoginFailure: { _ in }
+    )
+    .environmentObject(Router())
 }
