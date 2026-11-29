@@ -25,11 +25,9 @@ struct ResetPasswordSheet: View {
     var onSubmit: () -> Void
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Reset Password")
-                .font(.title2)
-                .fontWeight(.bold)
-                .padding(.top)
+        Form{
+            
+           
 
             Text("Please enter your email address to receive password reset instructions.")
                 .font(.subheadline)
@@ -66,36 +64,43 @@ struct ResetPasswordSheet: View {
 
             Spacer()
         }
-        .padding()
-        .overlay {
-            CustomPushNotificationView(
-                data: popNotificationData,
-                isPresented: $isPopNotificationPresented
-            )
-        }
+        .customToolbar(
+            title: "Reset Password",
+            onTapBack: {
+                
+            }
+        )
+//        .overlay {
+//            CustomPushNotificationView(
+//                data: popNotificationData,
+//                isPresented: $isPopNotificationPresented
+//            )
+//        }
     }
 }
 
 #Preview {
-    ResetPasswordSheet(
-        email: .constant(""),
-        resetEmailErrors: [:],
-        popNotificationData: PopNotificationData(
-            title: "Success",
-            message: "You have been authentication successfully using Google.",
-            type: .success
-        ),
-        isPopNotificationPresented: .constant(true),
-        isEmailValid: false,
-        isLoading: false,
-        onEmailChange: { _ in
+    NavigationStack{
+        ResetPasswordSheet(
+            email: .constant(""),
+            resetEmailErrors: [:],
+            popNotificationData: PopNotificationData(
+                title: "Success",
+                message: "You have been authentication successfully using Google.",
+                type: .success
+            ),
+            isPopNotificationPresented: .constant(true),
+            isEmailValid: false,
+            isLoading: false,
+            onEmailChange: { _ in
 
-        },
-        onDismiss: {
+            },
+            onDismiss: {
 
-        },
-        onSubmit: {
+            },
+            onSubmit: {
 
-        }
-    )
+            }
+        )
+    }
 }

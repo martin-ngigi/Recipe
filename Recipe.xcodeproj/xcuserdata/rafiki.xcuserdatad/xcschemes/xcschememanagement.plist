@@ -32,6 +32,11 @@
 	</dict>
 	<key>SuppressBuildableAutocreation</key>
 	<dict>
+		<key>B161B47130161F4A006F8BB7</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
 		<key>B161B48030161F5A006F8BB7</key>
 		<dict>
 			<key>primary</key>
