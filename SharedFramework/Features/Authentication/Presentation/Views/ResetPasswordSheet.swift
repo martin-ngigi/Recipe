@@ -26,56 +26,46 @@ struct ResetPasswordSheet: View {
 
     var body: some View {
         Form{
-            
-           
-
-            Text("Please enter your email address to receive password reset instructions.")
-                .font(.subheadline)
-                .foregroundColor(.gray)
-                .multilineTextAlignment(.center)
-
-            BorderedInputField(
-                text: $email,
-                placeholder: "myemail@gmail.com",
-                description: "Email",
-                error: resetEmailErrors["resetEmail"] ?? "",
-                keyboardType: .emailAddress,
-                onTextChange: { newEmail in
-                    onEmailChange(newEmail)
-                }
-            )
-
-            HStack {
-                CustomButton(
-                    buttonName: "Cancel",
-                    backgroundColor: Color.clear,
-                    buttonNameColor: Color.theme.primaryColor,
-                    onTap: onDismiss
+            Section{
+                FormFieldRow(
+                    kind: .text,
+                    text: $email,
+                    title: "Username or email",
+                    placeholder: "Email",
+                    systemImage: "envelope.fill",
+                    errorMessage: resetEmailErrors["resetEmail"] ?? "",
+                    isFocused: true,
+                    keyboardType: .emailAddress,
+                    textContentType: .username,
+                    submitLabel: .next,
+                    onSubmit: {
+                        onSubmit()
+                    },
+                    onTextChange: { newEmail in
+                        onEmailChange(newEmail)
+                    }
                 )
-
-                CustomButton(
-                    buttonName: "Submit",
-                    borderColor: Color.clear,
-                    isDisabled: !isEmailValid,
-                    isLoading: isLoading,
-                    onTap: onSubmit
-                )
+            } footer: {
+                Text("Please enter your email address to receive password reset instructions.")
             }
 
-            Spacer()
         }
         .customToolbar(
             title: "Reset Password",
+            backIcon: "xmark",
+            confirmIcon: "checkmark",
+            isConfirmDisabled: !isEmailValid,
+            isConfirmLoading: isLoading,
             onTapBack: {
                 
             }
         )
-//        .overlay {
-//            CustomPushNotificationView(
-//                data: popNotificationData,
-//                isPresented: $isPopNotificationPresented
-//            )
-//        }
+        .overlay {
+            CustomPushNotificationView(
+                data: popNotificationData,
+                isPresented: $isPopNotificationPresented
+            )
+        }
     }
 }
 
@@ -89,8 +79,8 @@ struct ResetPasswordSheet: View {
                 message: "You have been authentication successfully using Google.",
                 type: .success
             ),
-            isPopNotificationPresented: .constant(true),
-            isEmailValid: false,
+            isPopNotificationPresented: .constant(false),
+            isEmailValid: true,
             isLoading: false,
             onEmailChange: { _ in
 
