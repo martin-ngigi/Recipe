@@ -284,16 +284,16 @@ struct HomeContentView: View {
 
     NavigationStack {
         HomeContentView(
-            justForYouList: RecipeModel.dummyList,
+            justForYouList: HomeResponseModel.mockData?.data.justForYou ?? [], //RecipeModel.dummyList,
             isJustForYouLoading: false,
             justForYouCurrentIndex: 0,
             onTapJustForYouItem: { _ in },
             onUpdateJustForYouCurrentIndex: { _ in },
-            trendingRecipesList: RecipeModel.dummyList,
+            trendingRecipesList: HomeResponseModel.mockData?.data.trendingRecipes ?? [],
             namespace: namespace,
             onTapSeeAllTrendingRecipes: {},
-            newRecipesList: RecipeModel.dummyList,
-            popularChefsList: [],
+            newRecipesList: HomeResponseModel.mockData?.data.trendingRecipes ?? [],
+            popularChefsList: HomeResponseModel.mockData?.data.popularChefs ?? [],
             isPopularChefsLoading: false,
             onTapSeeAllPopularChefs: {},
             searchField: $searchField,
