@@ -48,155 +48,51 @@ struct HomeView: View {
 
     var body: some View {
         NavigationView{
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    
-                    JustForYouSliderView(
-                        recipes: homeViewModel.justForYouList,
-                        isLoading: homeViewModel.fetchHomeDataState == .isLoading,
-                        currentIndex: homeViewModel.currentIndex,
-                        onTap: { recipe in
-                            router.push(.recipedetails(recipe: recipe))
-                        },
-                        onUpdateCurrentIndex: { currentIndex in
-                            homeViewModel.currentIndex = currentIndex
-                        }
-                    )
-                    .padding(.bottom, 32)
-                    
-                    TrendingRecipesHome(
-                        recipes: homeViewModel.trendingRecipesList,
-                        namespace: namespace,
-                        onTapSeeAll: {
-                            router.push(.trendingRecipes(list: homeViewModel.trendingRecipesList))
-                        }
-                    )
-                    
-                   
-                    NewRecipesSection(
-                        recipes: homeViewModel.justForYouList,
-                        namespace: namespace,
-                        onTapSeeAll: {
-
-                        }
-                    )
-                    
-                    PopularChefsComponent(
-                        chefs: homeViewModel.popularChefsList,
-                        isLoading: homeViewModel.fetchHomeDataState == .isLoading,
-                        namespace: namespace,
-                        onTapSeeAll: {
-                            router.push(.popularChefs(list: homeViewModel.popularChefsList))
-                        }
-                    )
-                    .padding(.horizontal, horizontalMargins)
-                    
+            HomeContentView(
+                justForYouList: homeViewModel.justForYouList,
+                isJustForYouLoading: homeViewModel.fetchHomeDataState == .isLoading,
+                justForYouCurrentIndex: homeViewModel.currentIndex,
+                onTapJustForYouItem: { recipe in
+                    router.push(.recipedetails(recipe: recipe))
+                },
+                onUpdateJustForYouCurrentIndex: { currentIndex in
+                    homeViewModel.currentIndex = currentIndex
+                },
+                trendingRecipesList: homeViewModel.trendingRecipesList,
+                namespace: namespace,
+                onTapSeeAllTrendingRecipes: {
+                    router.push(.trendingRecipes(list: homeViewModel.trendingRecipesList))
+                },
+                newRecipesList: homeViewModel.justForYouList,
+                popularChefsList: homeViewModel.popularChefsList,
+                isPopularChefsLoading: homeViewModel.fetchHomeDataState == .isLoading,
+                onTapSeeAllPopularChefs: {
+                    router.push(.popularChefs(list: homeViewModel.popularChefsList))
+                },
+                searchField: $homeViewModel.searchField,
+                onTapProfile: {
+                    tabRouter.selectedTab = .profile
+                },
+                onTapNotifications: {
+                    router.push(.notifications)
+                },
+                onRefreshable: {
+                    Task {
+                        await fetchHomeData()
+                    }
+                },
+                onTask: {
+                    Task{
+                        await fetchHomeData()
+                    }
+                },
+                isFullScreenLoading: homeViewModel.fetchHomeDataState == .isLoading,
+                isShowInbuiltAlert: $homeViewModel.isShowInbuiltAlert,
+                inbuiltAlert: homeViewModel.inbuiltAlert,
+                onTapAlertRetry: {
+                    Task { await fetchHomeData() }
                 }
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Recipe Picks")
-            .navigationSubtitle("Discover best recipes")
-            .searchable(
-                text: $homeViewModel.searchField,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Search recipes"
             )
-            .scrollEdgeEffectStyle(.soft, for: .top)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Dismiss") {
-                        UIApplication.shared.sendAction(
-                            #selector(UIResponder.resignFirstResponder),
-                            to: nil,
-                            from: nil,
-                            for: nil
-                        )
-                    }
-                }
-                
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        tabRouter.selectedTab = .profile
-                    } label: {
-                        Image(systemName: "person.crop.circle.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 44, height: 44)
-                            .foregroundColor(Color.gray)
-                        
-                    }
-                    .accessibilityLabel("Profile")
-                }
-                .sharedBackgroundVisibility(.hidden)
-                
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        router.push(.notifications)
-                    } label: {
-                        Image(systemName: "bell.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 36, height: 36)
-                            .foregroundColor(Color.gray)
-                    }
-                    .accessibilityLabel("Notifications")
-                    .badge(2)
-                }
-                
-            }
-            .refreshable {
-                Task {
-                    await fetchHomeData()
-                }
-            }
-            .task {
-                await fetchHomeData()
-            }
-            .alert(isPresented: $homeViewModel.isShowInbuiltAlert) {
-                Alert(
-                    title: Text(homeViewModel.inbuiltAlert?.title ?? ""),
-                    message: Text(homeViewModel.inbuiltAlert?.message ?? ""),
-                    primaryButton: .default(Text("Retry")) {
-                        Task { await fetchHomeData() }
-                    },
-                    secondaryButton: .cancel()
-                )
-            }
-            .fullScreenProgressOverlay(isShowing: homeViewModel.fetchHomeDataState == .isLoading)
-            .overlay {
-                HomeSearchOverlay(
-                    searchField: $homeViewModel.searchField,
-                    isShowSearchResults: .constant(!homeViewModel.searchField.isEmpty),
-                    recipePage: $homeViewModel.recipePage,
-                    chefPage: $homeViewModel.chefPage,
-                    isLoading: homeViewModel.searchState == .isLoading,
-                    onSearchTextChange: { _ in
-                        Task {
-                            await homeViewModel.searchAll(
-                                searchText: homeViewModel.searchField,
-                                onSuccess: { searchResponseModel in
-                                    homeViewModel.searchRecipes = searchResponseModel.recipes
-                                    homeViewModel.searchChefs = searchResponseModel.chefs
-                                },
-                                onFailure: { _ in
-                                    
-                                }
-                            )
-                        }
-                    },
-                    recipes: homeViewModel.searchRecipes,
-                    chefs: homeViewModel.searchChefs,
-                    onTapRecipe: { recipe in
-                        router.push(.recipedetails(recipe: recipe))
-                    },
-                    onTapChef: { chef in
-                        router.push(.chefdetails(chef: chef))
-                    }
-                )
-                .ignoresSafeArea()
-                .frame(maxWidth: .infinity)
-            }
         }
     }
 
@@ -217,6 +113,188 @@ struct HomeView: View {
         )
     }
 }
+
+struct HomeContentView: View {
+    var justForYouList: [RecipeModel]
+    var isJustForYouLoading: Bool
+    var justForYouCurrentIndex: Int
+    var onTapJustForYouItem: (RecipeModel) -> Void
+    var onUpdateJustForYouCurrentIndex: (Int) -> Void
+    
+    var trendingRecipesList: [RecipeModel]
+    var namespace: Namespace.ID
+    var onTapSeeAllTrendingRecipes: () -> Void
+    
+    var newRecipesList: [RecipeModel]
+    
+    var popularChefsList: [UserModel]
+    var isPopularChefsLoading: Bool
+    var onTapSeeAllPopularChefs: () -> Void
+    
+    @Binding var searchField: String
+    
+    var onTapProfile: () -> Void
+    var onTapNotifications: () -> Void
+    var onRefreshable: () -> Void
+    var onTask: () -> Void
+    var isFullScreenLoading: Bool
+    
+    @Binding var isShowInbuiltAlert: Bool
+    var inbuiltAlert: InbuiltAlert?
+    var onTapAlertRetry: () -> Void
+    
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                
+                JustForYouSliderView(
+                    recipes: justForYouList,
+                    isLoading: isJustForYouLoading,
+                    currentIndex: justForYouCurrentIndex,
+                    onTap: { recipe in
+                        onTapJustForYouItem(recipe)
+                    },
+                    onUpdateCurrentIndex: { currentIndex in
+                        onUpdateJustForYouCurrentIndex(currentIndex)
+                    }
+                )
+                .padding(.bottom, 32)
+                
+                TrendingRecipesHome(
+                    recipes: trendingRecipesList,
+                    namespace: namespace,
+                    onTapSeeAll: {
+                        onTapSeeAllTrendingRecipes()
+                    }
+                )
+               
+                NewRecipesSection(
+                    recipes: newRecipesList,
+                    namespace: namespace,
+                    onTapSeeAll: {
+
+                    }
+                )
+                
+                PopularChefsComponent(
+                    chefs: popularChefsList,
+                    isLoading: isPopularChefsLoading,
+                    namespace: namespace,
+                    onTapSeeAll: {
+                        onTapSeeAllPopularChefs()
+                    }
+                )
+                .padding(.horizontal, Guidelines.horizontalPadding)
+
+            }
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Recipe Picks")
+        .navigationSubtitle("Discover best recipes")
+        .searchable(
+            text: $searchField,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search recipes"
+        )
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Dismiss") {
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.resignFirstResponder),
+                        to: nil,
+                        from: nil,
+                        for: nil
+                    )
+                }
+            }
+            
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    onTapProfile()
+                } label: {
+                    Image(systemName: "person.crop.circle.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 44, height: 44)
+                        .foregroundColor(Color.gray)
+                    
+                }
+                .accessibilityLabel("Profile")
+            }
+            .sharedBackgroundVisibility(.hidden)
+            
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    onTapNotifications()
+                } label: {
+                    Image(systemName: "bell.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 36, height: 36)
+                        .foregroundColor(Color.gray)
+                }
+                .accessibilityLabel("Notifications")
+                .badge(2)
+            }
+            
+        }
+        .refreshable {
+            onRefreshable()
+        }
+        .task {
+            onTask()
+        }
+        .fullScreenProgressOverlay(isShowing: isFullScreenLoading)
+        .alert(isPresented: $isShowInbuiltAlert) {
+            Alert(
+                title: Text(inbuiltAlert?.title ?? ""),
+                message: Text(inbuiltAlert?.message ?? ""),
+                primaryButton: .default(Text("Retry")) {
+                    onTapAlertRetry()
+                },
+                secondaryButton: .cancel()
+            )
+        }
+        /*
+        .overlay {
+            HomeSearchOverlay(
+                searchField: $homeViewModel.searchField,
+                isShowSearchResults: .constant(!homeViewModel.searchField.isEmpty),
+                recipePage: $homeViewModel.recipePage,
+                chefPage: $homeViewModel.chefPage,
+                isLoading: homeViewModel.searchState == .isLoading,
+                onSearchTextChange: { _ in
+                    Task {
+                        await homeViewModel.searchAll(
+                            searchText: homeViewModel.searchField,
+                            onSuccess: { searchResponseModel in
+                                homeViewModel.searchRecipes = searchResponseModel.recipes
+                                homeViewModel.searchChefs = searchResponseModel.chefs
+                            },
+                            onFailure: { _ in
+                                
+                            }
+                        )
+                    }
+                },
+                recipes: homeViewModel.searchRecipes,
+                chefs: homeViewModel.searchChefs,
+                onTapRecipe: { recipe in
+                    router.push(.recipedetails(recipe: recipe))
+                },
+                onTapChef: { chef in
+                    router.push(.chefdetails(chef: chef))
+                }
+            )
+            .ignoresSafeArea()
+            .frame(maxWidth: .infinity)
+        }
+        */
+    }
+}
+
 
 #Preview {
     HomeView()
