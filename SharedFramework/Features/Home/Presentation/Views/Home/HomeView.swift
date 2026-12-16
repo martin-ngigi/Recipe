@@ -130,7 +130,6 @@ struct HomeContentView: View {
     private var suggestions: [String] {
         guard !searchQuery.isEmpty else { return [] }
 
-        // TODO: Change `title` and `name` if your models use different properties
         let recipes = trendingRecipesList.map(\.name)
         let chefs = popularChefsList.map(\.name)
 
@@ -160,7 +159,8 @@ struct HomeContentView: View {
                     onTap: onTapJustForYouItem,
                     onUpdateCurrentIndex: onUpdateJustForYouCurrentIndex
                 )
-                .padding(.bottom, 32)
+                .padding(.top, 32)
+                .padding(.bottom, 64)
 
                 TrendingRecipesHome(
                     recipes: trendingRecipesList,
@@ -243,7 +243,6 @@ struct HomeContentView: View {
         .refreshable {
             await onRefresh()
         }
-        // After .refreshable, so search results don't inherit pull to refresh
         .overlay {
             if !submittedQuery.isEmpty {
                 SearchResultsView(
@@ -274,12 +273,6 @@ struct HomeContentView: View {
         }
         */
     }
-}
-
-#Preview {
-    HomeView()
-        .environmentObject(Router())
-        .environmentObject(TabRouter())
 }
 
 #Preview {
@@ -324,4 +317,10 @@ struct HomeContentView: View {
             onTapAlertRetry: {}
         )
     }
+}
+
+#Preview {
+    HomeView()
+        .environmentObject(Router())
+        .environmentObject(TabRouter())
 }

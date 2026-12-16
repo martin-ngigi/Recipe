@@ -100,7 +100,7 @@ struct TrendingRecipesHome: View {
                             }
                         }
                     }
-                    .padding(.bottom, 32)
+                    .padding(.bottom, 64)
                 }
                 .scrollIndicators(.hidden)
                 .contentMargins(.horizontal, Guidelines.horizontalPadding)

@@ -77,7 +77,10 @@ struct NewRecipesSection: View {
                                 RecipeDetailsView(recipe: recipe)
                                     .navigationTransition(.zoom(sourceID: recipe.recipeId, in: namespace))
                             } label: {
-                                NewRecipeItem(recipe: recipe )
+                                NewRecipeItem(
+                                    recipe: recipe,
+                                    imageWidth: 300
+                                )
                                     .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                                         content
                                             .scaleEffect(1.0 - 0.12 * abs(phase.value))
@@ -91,7 +94,7 @@ struct NewRecipesSection: View {
                 .scrollIndicators(.hidden)
                 .contentMargins(.horizontal, Guidelines.horizontalPadding, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .padding(.bottom, 32)
+                .padding(.bottom, 64)
             }
         }
     }

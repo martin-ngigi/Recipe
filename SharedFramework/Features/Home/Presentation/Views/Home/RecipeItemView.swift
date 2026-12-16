@@ -26,7 +26,7 @@ struct RecipeItemView: View {
             )
             .foregroundColor(Color.theme.blackAndWhite)
             
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(recipe.name)
                     .font(.body.bold())
                     .foregroundStyle(Color.theme.primaryTextColor)
@@ -37,7 +37,7 @@ struct RecipeItemView: View {
                     .frame(alignment: .bottom)
             }
             .lineLimit(1)
-            .padding(.vertical, 8)
+            .padding(.vertical, 16)
             .padding(.horizontal, 16)
             
         }

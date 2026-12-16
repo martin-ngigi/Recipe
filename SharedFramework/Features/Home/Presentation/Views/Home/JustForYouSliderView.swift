@@ -91,7 +91,7 @@ struct JustForYouSliderView: View {
                         .tabViewStyle(.page(indexDisplayMode: .never))
                         .overlay(alignment: .bottom) {
                             DotsView(count: recipes.count, currentIndex: currentIndex)
-                                .padding(.vertical, 8) //8+8+8
+                                .padding(.vertical, 16)
                         }
                         .glassEffectCustomRectangular()
                         .clipShape(RoundedRectangle(cornerRadius: Guidelines.cornerRadius))
@@ -127,7 +127,7 @@ struct JustForYouSliderItem: View {
         .clipped()
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
-            VStack(spacing: 2){
+            VStack(alignment: .leading, spacing: 4){
                 Text(recipe.name)
                     .font(.title3)
                     .fontWeight(.semibold)
@@ -137,10 +137,11 @@ struct JustForYouSliderItem: View {
                     .font(.footnote)
                     .foregroundColor(Color.theme.secondaryTextColor)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, 24) // //8+8+8+8
-            .padding(.top, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 32)
+            .padding(.top, 16)
             .padding(.horizontal)
+            .background(Color(.secondarySystemGroupedBackground))
             .background(
                 LinearGradient(
                     colors: [
@@ -153,15 +154,15 @@ struct JustForYouSliderItem: View {
             )
         }
         .clipShape(.rect(corners: .concentric()))
-        //.containerShape(.rect(cornerRadius: Guidelines.cornerRadius))
-        .clipShape(
-               .rect(
-                   topLeadingCorner: 0,
-                   topTrailingCorner: 0,
-                   bottomLeadingCorner: .concentric(minimum: 24),
-                   bottomTrailingCorner: .concentric(minimum: 24)
-               )
-           )
+//        .containerShape(.rect(cornerRadius: Guidelines.cornerRadius))
+//        .clipShape(
+//               .rect(
+//                   topLeadingCorner: 0,
+//                   topTrailingCorner: 0,
+//                   bottomLeadingCorner: .concentric(minimum: 24),
+//                   bottomTrailingCorner: .concentric(minimum: 24)
+//               )
+//           )
     }
 }
 
@@ -180,7 +181,7 @@ struct DotsView: View {
                             : Color.gray.opacity(0.4)
                     )
                     .frame(
-                        width: index == currentIndex ? 16 : 8,
+                        width: index == currentIndex ? 24 : 8,
                         height: 8
                     )
                     .animation(.easeInOut(duration: 0.25), value: currentIndex)
@@ -190,13 +191,16 @@ struct DotsView: View {
 }
 
 #Preview {
-    JustForYouSliderView(
-        recipes: HomeResponseModel.mockData?.data.justForYou ?? [],
-        onTap: { _ in
+    ScrollView{
+        JustForYouSliderView(
+            recipes: HomeResponseModel.mockData?.data.justForYou ?? [],
+            onTap: { _ in
 
-        },
-        onUpdateCurrentIndex: { _ in
+            },
+            onUpdateCurrentIndex: { _ in
 
-        }
-    )
+            }
+        )
+    }
+    .background(Color(.systemGroupedBackground))
 }
