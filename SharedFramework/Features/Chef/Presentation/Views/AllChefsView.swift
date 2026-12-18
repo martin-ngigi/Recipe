@@ -48,16 +48,15 @@ struct AllChefsView: View {
                     }
                 }
             }
-            .listStyle(.plain)
             .navigationTitle("All Chefs")
         }
     }
 }
 
 #Preview {
-    if let chef: UserModel = UserModel.dummyChefResoinse?.data {
+    if let chefs: [UserModel] = HomeResponseModel.mockData?.data.popularChefs {
         AllChefsView(
-            list: [chef]
+            list: chefs
         )
         .environmentObject(Router())
     }

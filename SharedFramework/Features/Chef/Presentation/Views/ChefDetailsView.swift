@@ -18,11 +18,15 @@ struct ChefDetailsView: View {
     @StateObject var chefViewModel = ChefViewModel()
     @StateObject var rateViewModel = RateViewModel()
     @StateObject var loginViewModel = LoginViewModel()
-    var chef: UserModel
+    var chef: UserModel?
     var user: UserModel?
     @EnvironmentObject var tabRouter: TabRouter
     @EnvironmentObject var router: Router
     private let horizontalMargins = 16.0
+    
+    private var isPreview: Bool {
+        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+    }
 
     var body: some View {
         ScrollView {
@@ -36,7 +40,7 @@ struct ChefDetailsView: View {
                         }
                     } label: {
                         CustomImageView(
-                            url: chef.avatarName,
+                            url: chef?.avatarName ?? "",
                             width: 80,
                             height: 80
                         )
@@ -206,16 +210,19 @@ struct ChefDetailsView: View {
                 .padding(.horizontal, horizontalMargins)
             }
             .task {
+                if chefViewModel.chef == nil {
+                    chefViewModel.updateChef(chef: chef)
+                }
+                guard !isPreview else { return }
+                
                 await chefViewModel.fetchChefByID(
-                    chefId: chef.openID,
-                    onSuccess: { chef in
-                        chefViewModel.updateChef(chef: chef)
-                    },
+                    chefId: chef?.openID ?? "",
+                    onSuccess: { chefViewModel.updateChef(chef: $0) },
                     onFailure: { _ in
-                        chefViewModel.updateChef(chef: nil)
+                        // Keep the seeded chef instead of wiping the screen
+                        if chefViewModel.chef == nil { chefViewModel.updateChef(chef: nil) }
                     }
                 )
-
             }
         }
         .onAppear {
@@ -237,7 +244,7 @@ struct ChefDetailsView: View {
                                 await rateViewModel.createUpdateRate(
                                     createRateRequestModel: CreateRateRequestModel(
                                         raterID: user?.openID ?? "",
-                                        rateeID: chef.openID,
+                                        rateeID: chef?.openID ?? "",
                                         rating: rate,
                                         comment: comment
                                     ),
@@ -297,7 +304,7 @@ struct ChefDetailsView: View {
                 else if chefViewModel.isShowChefImageOverlay {
                    
                     ImageOverlay(
-                        image: chef.avatarName,
+                        image: chef?.avatarName ?? "",
                         imageWidth: .infinity,
                         imageHeight: 300,
                         onDismiss: {
@@ -311,11 +318,10 @@ struct ChefDetailsView: View {
     }
 }
 #Preview {
-    if let chef = UserModel.dummyChefResoinse?.data {
-        NavigationStack {
-            ChefDetailsView(chef: chef)
-                .environmentObject(Router())
-                .environmentObject(TabRouter())
-        }
+    let chef = UserModel.dummyChefResoinse?.data
+    NavigationStack {
+        ChefDetailsView(chef: chef)
+            .environmentObject(Router())
+            .environmentObject(TabRouter())
     }
 }

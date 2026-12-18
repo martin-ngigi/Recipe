@@ -1,3 +1,9 @@
+/*
+* Created by Martin Wainaina on 18/12/2026
+*
+* Feel free to contribute.
+*/
+
 //
 //  ChefDummyData.swift
 //  Recipe
@@ -22,6 +28,7 @@ class ChefDummyData {
                 "date_of_birth": null,
                 "phone": null,
                 "phone_complete": null,
+                "auth_type": "Email",
                 "country_code": null,
                 "token": "mjOFUkM4DvBgkNcESOvzUimLXLunVIyTUENwLjD1D0CPGC0yEr1ayHbiYEceCMn2L7Y2C5itWxxLp1o9hODJ85jQcNJ031FX211ul",
                 "access_token": "Tmnym86I1YzDoicOaX9PfvRmyQ0cA4VjbyAAnqLm3xBU67ktgOBTGpXyANDXhFOojk49MM23N4OUpy4u6jemDconK66YPiMGEuJ3C",
