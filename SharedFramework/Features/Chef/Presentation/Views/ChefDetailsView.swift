@@ -63,29 +63,7 @@ struct ChefDetailsView: View {
                             Spacer()
 
                             Button {
-                                if let user = chefViewModel.user {
-                                    chefViewModel.isShowRating = true
-                                }
-                                else {
-                                    chefViewModel.updateIsShowAlertDialog(value: true)
-                                    chefViewModel.updateDialogEntity(
-                                        value: DialogEntity(
-                                            title: "Login Required",
-                                            message: "You need to login to rate a chef. Do you want to login now?",
-                                            icon: "",
-                                            confirmButtonText: "Preceed",
-                                            dismissButtonText: "Cancel",
-                                            onConfirm: {
-                                                chefViewModel.updateIsShowAlertDialog(value: false)
-                                                router.popToRoot()
-                                                tabRouter.selectedTab = .profile
-                                            },
-                                            onDismiss: {
-                                                chefViewModel.updateIsShowAlertDialog(value: false)
-                                            }
-                                        )
-                                    )
-                                }
+                                onTapRateMe()
                             } label: {
                                 Text("Rate Me")
                                     .foregroundColor(.gray)
@@ -103,7 +81,7 @@ struct ChefDetailsView: View {
                 Divider()
                     .padding(.horizontal, horizontalMargins)
                 
-                // MARK: - Most Liked Recipes Section
+                // Most Liked Recipes Section
                 if let mostLikedRecipes = chefViewModel.chef?.recipesList {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Most Liked Recipes")
@@ -182,7 +160,7 @@ struct ChefDetailsView: View {
                 Divider()
                     .padding(.horizontal, horizontalMargins)
 
-                // MARK: - Ratings Section
+                // Ratings Section
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Ratings & Reviews")
                         .font(.title3.bold())
@@ -210,24 +188,8 @@ struct ChefDetailsView: View {
                 .padding(.horizontal, horizontalMargins)
             }
             .task {
-                if chefViewModel.chef == nil {
-                    chefViewModel.updateChef(chef: chef)
-                }
-                guard !isPreview else { return }
-                
-                await chefViewModel.fetchChefByID(
-                    chefId: chef?.openID ?? "",
-                    onSuccess: { chefViewModel.updateChef(chef: $0) },
-                    onFailure: { _ in
-                        // Keep the seeded chef instead of wiping the screen
-                        if chefViewModel.chef == nil { chefViewModel.updateChef(chef: nil) }
-                    }
-                )
+                await onViewAppear()
             }
-        }
-        .onAppear {
-            let user = loginViewModel.fetchUserFromLocalStorage()
-            chefViewModel.updateUser(user: user)
         }
         .overlay {
             Group {
@@ -239,45 +201,7 @@ struct ChefDetailsView: View {
                             chefViewModel.isShowRating = false
                         },
                         onSubmit: { rate, comment in
-                            Task {
-
-                                await rateViewModel.createUpdateRate(
-                                    createRateRequestModel: CreateRateRequestModel(
-                                        raterID: user?.openID ?? "",
-                                        rateeID: chef?.openID ?? "",
-                                        rating: rate,
-                                        comment: comment
-                                    ),
-                                    onSuccess: { createRateResponseModel in
-                                        chefViewModel.isShowRating = false
-                                        chefViewModel.chef?.allRates = createRateResponseModel.data.ratings
-                                        chefViewModel.chef?.rate = createRateResponseModel.data.totalRate
-                                    },
-                                    onFailure: { error in
-
-                                        chefViewModel.isShowRating = false
-
-                                        chefViewModel.updateIsShowAlertDialog(value: true)
-                                        chefViewModel.updateDialogEntity(
-                                            value: DialogEntity(
-                                                title: "Error occurred",
-                                                message: error,
-                                                icon: "",
-                                                confirmButtonText: "Cancel",
-                                                dismissButtonText: "Okay",
-                                                onConfirm: {
-                                                    chefViewModel.updateIsShowAlertDialog(value: false)
-                                                },
-                                                onDismiss: {
-                                                    chefViewModel.updateIsShowAlertDialog(value: false)
-                                                }
-                                            )
-                                        )
-
-                                    }
-                                )
-
-                            }
+                            Task { await createUpdateRate(rate: rate, comment: comment) }
                         }
                     )
                 }
@@ -315,6 +239,90 @@ struct ChefDetailsView: View {
             }
         }
         .navigationTitle("Chef Details")
+    }
+    
+    func onTapRateMe() {
+        if let user = chefViewModel.user {
+            chefViewModel.isShowRating = true
+        }
+        else {
+            chefViewModel.updateIsShowAlertDialog(value: true)
+            chefViewModel.updateDialogEntity(
+                value: DialogEntity(
+                    title: "Login Required",
+                    message: "You need to login to rate a chef. Do you want to login now?",
+                    icon: "",
+                    confirmButtonText: "Preceed",
+                    dismissButtonText: "Cancel",
+                    onConfirm: {
+                        chefViewModel.updateIsShowAlertDialog(value: false)
+                        router.popToRoot()
+                        tabRouter.selectedTab = .profile
+                    },
+                    onDismiss: {
+                        chefViewModel.updateIsShowAlertDialog(value: false)
+                    }
+                )
+            )
+        }
+    }
+    
+    func onViewAppear() async {
+        let user = loginViewModel.fetchUserFromLocalStorage()
+        chefViewModel.updateUser(user: user)
+        
+        if chefViewModel.chef == nil {
+            chefViewModel.updateChef(chef: chef)
+        }
+        guard !isPreview else { return }
+        
+        await chefViewModel.fetchChefByID(
+            chefId: chef?.openID ?? "",
+            onSuccess: { chefViewModel.updateChef(chef: $0) },
+            onFailure: { _ in
+                // Keep the seeded chef instead of wiping the screen
+                if chefViewModel.chef == nil { chefViewModel.updateChef(chef: nil) }
+            }
+        )
+    }
+    
+    func createUpdateRate(rate: Int, comment: String) async {
+        await rateViewModel.createUpdateRate(
+            createRateRequestModel: CreateRateRequestModel(
+                raterID: user?.openID ?? "",
+                rateeID: chef?.openID ?? "",
+                rating: rate,
+                comment: comment
+            ),
+            onSuccess: { createRateResponseModel in
+                chefViewModel.isShowRating = false
+                chefViewModel.chef?.allRates = createRateResponseModel.data.ratings
+                chefViewModel.chef?.rate = createRateResponseModel.data.totalRate
+            },
+            onFailure: { error in
+
+                chefViewModel.isShowRating = false
+
+                chefViewModel.updateIsShowAlertDialog(value: true)
+                chefViewModel.updateDialogEntity(
+                    value: DialogEntity(
+                        title: "Error occurred",
+                        message: error,
+                        icon: "",
+                        confirmButtonText: "Cancel",
+                        dismissButtonText: "Okay",
+                        onConfirm: {
+                            chefViewModel.updateIsShowAlertDialog(value: false)
+                        },
+                        onDismiss: {
+                            chefViewModel.updateIsShowAlertDialog(value: false)
+                        }
+                    )
+                )
+
+            }
+        )
+
     }
 }
 #Preview {
