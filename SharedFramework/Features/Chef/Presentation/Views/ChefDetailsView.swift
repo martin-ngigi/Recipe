@@ -13,7 +13,6 @@
 
 import SwiftUI
 
-
 struct ChefDetailsView: View {
     @StateObject var chefViewModel = ChefViewModel()
     @StateObject var rateViewModel = RateViewModel()
@@ -22,18 +21,30 @@ struct ChefDetailsView: View {
     var user: UserModel?
     @EnvironmentObject var tabRouter: TabRouter
     @EnvironmentObject var router: Router
-    private let horizontalMargins = 16.0
+    private let collapsedRecipeCount = 3
+    @ScaledMetric(relativeTo: .callout) private var statNumberSize: CGFloat = 58
     
     private var isPreview: Bool {
         ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
     }
 
+    private var recipesList: [RecipeModel] {
+        chefViewModel.chef?.recipesList ?? []
+    }
+
+    private var ratings: [AllRatingModel] {
+        chefViewModel.chef?.allRates ?? []
+    }
+
+    private var averageRating: Double {
+        Double(chefViewModel.chef?.rate?.ratingFormatted ?? "") ?? 0
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-
-                HStack(spacing: 16) {
-
+        List {
+            
+            Section {
+                VStack(spacing: 16) {
                     Button {
                         withAnimation(.spring()) {
                             chefViewModel.updateIsShowChefImageOverlay(value: true)
@@ -41,155 +52,144 @@ struct ChefDetailsView: View {
                     } label: {
                         CustomImageView(
                             url: chef?.avatarName ?? "",
-                            width: 80,
-                            height: 80
+                            width: 120,
+                            height: 120
                         )
                         .clipShape(Circle())
-                        .overlay(Circle().stroke(Color.secondary, lineWidth: 1))
-                        .foregroundColor(Color.theme.blackAndWhite)
+                        .overlay(Circle().strokeBorder(.separator, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("View chef photo")
 
-                    VStack(alignment: .leading) {
+                    VStack(spacing: 2) {
                         Text(chefViewModel.chef?.name ?? "")
-                            .font(.title2.bold())
+                            .font(.title.bold())
+                            .multilineTextAlignment(.center)
+
                         Text(chefViewModel.chef?.email ?? "")
                             .font(.subheadline)
-                            .foregroundColor(.gray)
-
-                        HStack {
-                            Text("\(chefViewModel.chef?.rate?.ratingFormatted ?? "0.0") ⭐️")
-                                .foregroundColor(Color.orange)
-
-                            Spacer()
-
-                            Button {
-                                onTapRateMe()
-                            } label: {
-                                Text("Rate Me")
-                                    .foregroundColor(.gray)
-                                    .underline()
-                            }
-                        }
-                        .font(.subheadline)
-                        .padding(.top, 10)
+                            .foregroundStyle(.secondary)
                     }
 
-                    Spacer()
-                }
-                .padding(.horizontal, horizontalMargins)
+                    HStack(spacing: 8) {
+                        StarRatingView(rating: averageRating)
 
-                Divider()
-                    .padding(.horizontal, horizontalMargins)
-                
-                // Most Liked Recipes Section
-                if let mostLikedRecipes = chefViewModel.chef?.recipesList {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Most Liked Recipes")
-                            .font(.title3.bold())
-                            .padding(.horizontal, horizontalMargins)
+                        Text(chefViewModel.chef?.rate?.ratingFormatted ?? "0.0")
+                            .font(.subheadline.weight(.semibold))
 
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(spacing: 8) {
-                                ForEach(mostLikedRecipes, id: \.recipeId) { recipe in
-                                    MostLikedRecipesCard(recipe: recipe)
-                                        .scrollTransition(.interactive, axis: .horizontal) { content, phase in
-                                            content
-                                                .scaleEffect(1.0 - 0.12 * abs(phase.value))
-                                        }
-                                }
-                            }
-                            .scrollTargetLayout()
-                        }
-                        .contentMargins(.horizontal, horizontalMargins, for: .scrollContent)
-                        .scrollTargetBehavior(.viewAligned)
+                        Text("(\(ratings.count))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(
+                        "Rated \(chefViewModel.chef?.rate?.ratingFormatted ?? "0.0") out of 5, \(ratings.count) reviews"
+                    )
+                    
+                    CustomButton(
+                        buttonName: "Rate this chef",
+                        leadingIcon: "star.bubble",
+                        onTap: {
+                            onTapRateMe()
+                        }
+                    )
                 }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+            
+            Section {
+                HStack(spacing: 16) {
+                    statTile(icon: "fork.knife", value: "\(recipesList.count)", label: "Recipes")
+                    statTile(icon: "star.bubble", value: "\(ratings.count)", label: "Reviews")
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+
+            if !recipesList.isEmpty {
                 
-                // MARK: - All Recipes Section
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("All Recipes")
-                        .font(.title3.bold())
-
-                    if let recipesList = chefViewModel.chef?.recipesList {
-                        if recipesList.count > 1 {
-                            VStack(spacing: 2) {
-                                ForEach(
-                                    recipesList.prefix(chefViewModel.isShowAllRecipeItems ? recipesList.count : 1),
-                                    id: \.self
-                                ) { recipe in
-                                    RecipeCard(
-                                        recipe: recipe,
-                                        onTap: { _ in
-
-                                        }
-                                    )
-                                }
-
-                                HStack {
-                                    Spacer()
-                                    Text(
-                                        chefViewModel.isShowAllRecipeItems
-                                            ? "...show less" : "...\(recipesList.count - 1) more items"
-                                    )
-                                    .font(.custom("\(LocalState.selectedFontPrefix)-Light", size: 17))
-                                    .foregroundColor(Color.theme.primaryColor)
-                                    .padding(.vertical)
-                                    .onTapGesture {
-                                        chefViewModel.isShowAllRecipeItems.toggle()
+                Section("Most Liked (\(recipesList.count))") {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 8) {
+                            ForEach(recipesList, id: \.recipeId) { recipe in
+                                MostLikedRecipesCard(recipe: recipe)
+                                    .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                                        content
+                                            .scaleEffect(1.0 - 0.1 * abs(phase.value))
+                                            .opacity(1.0 - 0.3 * abs(phase.value))
                                     }
-                                }
                             }
                         }
-                        else {
-                            ForEach(recipesList, id: \.self) { recipe in
-                                VStack(spacing: 10) {
-                                    RecipeCard(
-                                        recipe: recipe,
-                                        onTap: { _ in
-
-                                        }
-                                    )
-                                }
-                            }
-                        }
-
+                        .scrollTargetLayout()
                     }
+                    .contentMargins(.horizontal, 16, for: .scrollContent)
+                    .scrollTargetBehavior(.viewAligned)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
-                .padding(.horizontal, horizontalMargins)
+                
+                Section("All Recipes \(recipesList.count)") {
+                    let visibleCount = chefViewModel.isShowAllRecipeItems
+                        ? recipesList.count
+                        : min(recipesList.count, collapsedRecipeCount)
+                    
+                    ForEach(Array(recipesList.prefix(visibleCount).enumerated()), id: \.offset) { _, recipe in
+                        RecipeCard(
+                            recipe: recipe,
+                            background: Color.clear,
+                            onTap: { _ in
+                            }
+                        )
+                    }
+                    .scrollTargetBehavior(.viewAligned)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
 
-                Divider()
-                    .padding(.horizontal, horizontalMargins)
-
-                // Ratings Section
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Ratings & Reviews")
-                        .font(.title3.bold())
-
-                    ForEach(chefViewModel.chef?.allRates ?? [], id: \.rateID) { rating in
-                        VStack(alignment: .leading, spacing: 8) {
+                    if recipesList.count > collapsedRecipeCount {
+                        Button {
+                            withAnimation(.spring()) {
+                                chefViewModel.isShowAllRecipeItems.toggle()
+                            }
+                        } label: {
                             HStack {
-                                Text(rating.rater.name)
-                                    .font(.headline)
+                                Text(
+                                    chefViewModel.isShowAllRecipeItems
+                                        ? "Show Less"
+                                        : "Show \(recipesList.count - collapsedRecipeCount) More"
+                                )
                                 Spacer()
-                                Text("⭐️ \(String(format: "%.1f", rating.rating))")
-                                    .font(.subheadline)
-                                    .foregroundColor(.orange)
+                                Image(systemName: "chevron.down")
+                                    .rotationEffect(.degrees(chefViewModel.isShowAllRecipeItems ? 180 : 0))
+                                    .imageScale(.small)
                             }
-                            Text(rating.comment)
-                                .font(.body)
                         }
-                        .padding()
-                        .background(Color(.secondarySystemBackground))
-                        .cornerRadius(Guidelines.cornerRadius)
-                        .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
                     }
-
                 }
-                .padding(.horizontal, horizontalMargins)
             }
-            .task {
-                await onViewAppear()
+
+            Section ("Ratings & Reviews \(ratings.count)"){
+                if ratings.isEmpty {
+                    ContentUnavailableView(
+                        "No Reviews Yet",
+                        systemImage: "star.bubble",
+                        description: Text("Be the first to rate this chef.")
+                    )
+                    .listRowBackground(Color.clear)
+                }
+                else {
+                    ForEach(Array(ratings.enumerated()), id: \.offset) { _, rating in
+                        reviewRow(rating)
+                    }
+                }
             }
+        }
+        .listStyle(.insetGrouped)
+        .tint(Color.theme.primaryColor)
+        .sensoryFeedback(.selection, trigger: chefViewModel.isShowAllRecipeItems)
+        .task {
+            await onViewAppear()
         }
         .overlay {
             Group {
@@ -214,19 +214,14 @@ struct ChefDetailsView: View {
                         dismissButtonText: chefViewModel.dialogEntity.dismissButtonText,
                         imageName: chefViewModel.dialogEntity.icon,
                         onDismiss: {
-                            if let onDismiss = chefViewModel.dialogEntity.onDismiss {
-                                onDismiss()
-                            }
+                            chefViewModel.dialogEntity.onDismiss?()
                         },
                         onConfirmation: {
-                            if let onConfirm = chefViewModel.dialogEntity.onConfirm {
-                                onConfirm()
-                            }
+                            chefViewModel.dialogEntity.onConfirm?()
                         }
                     )
                 }
                 else if chefViewModel.isShowChefImageOverlay {
-                   
                     ImageOverlay(
                         image: chef?.avatarName ?? "",
                         imageWidth: .infinity,
@@ -238,11 +233,63 @@ struct ChefDetailsView: View {
                 }
             }
         }
-        .navigationTitle("Chef Details")
     }
-    
+
+    private func statTile(icon: String, value: String, label: String) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: 8) {
+            Text(value)
+                .font(.system(size: statNumberSize, weight: .bold, design: .rounded))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Image(systemName: icon)
+                    .font(.callout)
+
+                Text(label)
+                    .font(.callout)
+            }
+            .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .bottomLeading)
+        .padding(.vertical, 24)
+        .padding(.horizontal, 16)
+        .background(
+            Color(.secondarySystemGroupedBackground),
+            in: RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+        )
+    }
+
+    private func reviewRow(_ rating: AllRatingModel) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(String(rating.rater.name.prefix(1)).uppercased())
+                .font(.headline)
+                .foregroundStyle(Color.theme.primaryColor)
+                .frame(width: 40, height: 40)
+                .background(Color.theme.primaryColor.opacity(0.15), in: Circle())
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(rating.rater.name)
+                    .font(.headline)
+
+                StarRatingView(rating: Double(rating.rating))
+
+                Text(rating.comment)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+
     func onTapRateMe() {
-        if let user = chefViewModel.user {
+        if chefViewModel.user != nil {
             chefViewModel.isShowRating = true
         }
         else {
@@ -252,7 +299,7 @@ struct ChefDetailsView: View {
                     title: "Login Required",
                     message: "You need to login to rate a chef. Do you want to login now?",
                     icon: "",
-                    confirmButtonText: "Preceed",
+                    confirmButtonText: "Proceed",
                     dismissButtonText: "Cancel",
                     onConfirm: {
                         chefViewModel.updateIsShowAlertDialog(value: false)
@@ -266,16 +313,16 @@ struct ChefDetailsView: View {
             )
         }
     }
-    
+
     func onViewAppear() async {
         let user = loginViewModel.fetchUserFromLocalStorage()
         chefViewModel.updateUser(user: user)
-        
+
         if chefViewModel.chef == nil {
             chefViewModel.updateChef(chef: chef)
         }
         guard !isPreview else { return }
-        
+
         await chefViewModel.fetchChefByID(
             chefId: chef?.openID ?? "",
             onSuccess: { chefViewModel.updateChef(chef: $0) },
@@ -285,7 +332,7 @@ struct ChefDetailsView: View {
             }
         )
     }
-    
+
     func createUpdateRate(rate: Int, comment: String) async {
         await rateViewModel.createUpdateRate(
             createRateRequestModel: CreateRateRequestModel(
@@ -300,16 +347,14 @@ struct ChefDetailsView: View {
                 chefViewModel.chef?.rate = createRateResponseModel.data.totalRate
             },
             onFailure: { error in
-
                 chefViewModel.isShowRating = false
-
                 chefViewModel.updateIsShowAlertDialog(value: true)
                 chefViewModel.updateDialogEntity(
                     value: DialogEntity(
                         title: "Error occurred",
                         message: error,
                         icon: "",
-                        confirmButtonText: "Cancel",
+                        confirmButtonText: "",
                         dismissButtonText: "Okay",
                         onConfirm: {
                             chefViewModel.updateIsShowAlertDialog(value: false)
@@ -319,12 +364,36 @@ struct ChefDetailsView: View {
                         }
                     )
                 )
-
             }
         )
-
     }
 }
+
+// MARK: - Star rating
+
+/// Five SF Symbol stars (full, half or empty) for a 0...5 rating.
+private struct StarRatingView: View {
+    let rating: Double
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(1...5, id: \.self) { index in
+                Image(systemName: symbol(for: index))
+                    .foregroundStyle(.orange)
+            }
+        }
+        .font(.caption)
+        .accessibilityHidden(true)
+    }
+
+    private func symbol(for index: Int) -> String {
+        let value = rating - Double(index - 1)
+        if value >= 0.75 { return "star.fill" }
+        if value >= 0.25 { return "star.leadinghalf.filled" }
+        return "star"
+    }
+}
+
 #Preview {
     let chef = UserModel.dummyChefResoinse?.data
     NavigationStack {

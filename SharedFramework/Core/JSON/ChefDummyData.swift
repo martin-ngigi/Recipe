@@ -422,6 +422,32 @@ class ChefDummyData {
                             "created_at": "2025-07-05T13:50:23.000000Z",
                             "updated_at": "2025-07-05T13:50:23.000000Z"
                         }
+                    },
+                    {
+                        "rate_id": "a3e6a64a-4dc4-4b6f-b627-7a5347c4e812",
+                        "ratee_id": "chefjkhgefoewiwer",
+                        "rater_id": "custkwdjedvghe",
+                        "rating": 4.5,
+                        "comment": "Awesome meals",
+                        "created_at": "2025-07-05T16:15:33.000000Z",
+                        "updated_at": "2025-07-05T16:15:33.000000Z",
+                        "rater": {
+                            "user_id": "ceab6ea6-e82a-45f4-abe3-47718ba890a7",
+                            "name": "James Doe",
+                            "email": "james.doe@gmail.com",
+                            "open_id": "custkwdjedvghe",
+                            "avatar": "/images/profile/default.png",
+                            "role": "Customer",
+                            "gender": null,
+                            "date_of_birth": null,
+                            "phone": null,
+                            "phone_complete": null,
+                            "country_code": null,
+                            "token": "nGz9WZMtRxay4KK5gSKujWC21RobbSYGpMGIenIWvrqT3tlWp8SBj19sVBZDQy4lVt3N5DXH7Hc9D6MtukBlZw3fE9xuAAxhgrzWE",
+                            "access_token": "yz5PtzBOf2L9tw4w5NY4OHNmzAE4LAVwVzzSfi8QKAwQXAOPjwoDc9h9pXnGXI3MsQuKldMKJKDGYKngxpMJ64uRLJEEvWkGi9Q0h",
+                            "created_at": "2025-07-06T13:50:23.000000Z",
+                            "updated_at": "2025-07-06T13:50:23.000000Z"
+                        }
                     }
                 ],
                 "rate": {

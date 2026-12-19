@@ -15,6 +15,7 @@ import SwiftUI
 
 struct RecipeCard: View {
     var recipe: RecipeModel
+    var background: Color = Color(.secondarySystemBackground)
     var onTap: (RecipeModel) -> Void
 
     var body: some View {
@@ -42,7 +43,7 @@ struct RecipeCard: View {
                     .lineLimit(3)
             }
             .padding()
-            .background(Color(.secondarySystemBackground))
+            .background(background)
             .cornerRadius(Guidelines.cornerRadius)
             .shadow(color: .black.opacity(0.07), radius: 4, x: 0, y: 2)
         }
