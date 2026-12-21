@@ -827,21 +827,21 @@
 		B1E15A7F30D91FD8007350F8 /* Exceptions for "screenshots" folder in "User" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				round_corners.py,
+				rounded/round_corners.py,
 			);
 			target = B161B47130161F4A006F8BB7 /* User */;
 		};
 		B1E15A8030D91FD8007350F8 /* Exceptions for "screenshots" folder in "Chef" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				round_corners.py,
+				rounded/round_corners.py,
 			);
 			target = B161B48030161F5A006F8BB7 /* Chef */;
 		};
 		B1E15A8130D91FD8007350F8 /* Exceptions for "screenshots" folder in "SharedFramework" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				round_corners.py,
+				rounded/round_corners.py,
 			);
 			target = B161B49030161F75006F8BB7 /* SharedFramework */;
 		};
