@@ -658,11 +658,11 @@ struct RecipeDetailsView: View {
 }
 
 #Preview {
-    if let recipe = RecipeModel.dummyList.first {
+    let recipe = RecipeModel.dummyList[1]
         NavigationStack{
             RecipeDetailsView(recipe: recipe)
                 .environmentObject(Router())
         }
-    }
+    
 
 }

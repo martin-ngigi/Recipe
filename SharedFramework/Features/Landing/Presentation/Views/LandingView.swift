@@ -18,7 +18,7 @@ struct LandingView: View {
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(spacing: 32) {
+            VStack(alignment: .leading, spacing: 32) {
 
                 Image("landing")
                     .resizable()
@@ -28,12 +28,12 @@ struct LandingView: View {
                     .backgroundExtensionEffect()
                     .flexibleLandingHeaderContent()
 
-                VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("Cook Like a Chef")
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .foregroundStyle(Color.theme.primaryTextColor)
-                        .multilineTextAlignment(.center)
+                        .multilineTextAlignment(.leading)
 
                     Text(
                         "RecipeApp is a user-friendly recipe app designed for those who "
@@ -41,7 +41,7 @@ struct LandingView: View {
                     )
                     .font(.callout)
                     .foregroundStyle(Color.theme.secondaryTextColor)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, Guidelines.horizontalPadding)
 

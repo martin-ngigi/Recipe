@@ -28,87 +28,50 @@ A beautifully designed mobile app to explore delicious recipes, discover top che
 ## Screenshots – Dark & Light Mode
 <table>
   <tr>
-    <th>Dark Mode</th>
-    <th>Light Mode</th>
+    <th align="center">Dark Mode</th>
+    <th align="center">Light Mode</th>
   </tr>
   <tr>
-    <td><img src="screenshots/1_Landing.png" width="200"/></td>
-    <td><img src="screenshots/1_Landing_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/0_LandingView_Dark.png" width="220" alt="Landing – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/0_LandingView_Light.png" width="220" alt="Landing – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/2_Home.png" width="200"/></td>
-    <td><img src="screenshots/2_Home_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/1_LoginView_Dark.png" width="220" alt="Login – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/1_LoginView_Light.png" width="220" alt="Login – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/3_Recipe_Details.png" width="200"/></td>
-    <td><img src="screenshots/3_Recipe_Details_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/2_RegisterView_Dark.png" width="220" alt="Register – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/2_RegisterView_Light.png" width="220" alt="Register – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/4_Chef_Details.png" width="200"/></td>
-    <td><img src="screenshots/4_Chef_Details_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/3_Reset_Password_Dark.png" width="220" alt="Reset Password – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/3_Reset_Password_Light.png" width="220" alt="Reset Password – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/5_Favourites.png" width="200"/></td>
-    <td><img src="screenshots/5_Favourites_Light.png" width="200"/></td>
-  </tr>
-    <tr>
-    <td><img src="screenshots/5_Favourites_Empty.png" width="200"/></td>
-    <td><img src="screenshots/5_Favourites_Empty_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/4_DashboardView_Dark.png" width="220" alt="Dashboard – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/4_DashboardView_Light.png" width="220" alt="Dashboard – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/6_Login.png" width="200"/></td>
-    <td><img src="screenshots/6_Login_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/5_Favourites_Dark.png" width="220" alt="Favourites – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/5_Favourites_Light.png" width="220" alt="Favourites – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/7_Register.png" width="200"/></td>
-    <td><img src="screenshots/7_Register_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/8_Settings_Dark.png" width="220" alt="Settings – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/8_Settings_Light.png" width="220" alt="Settings – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/8_Profile.png" width="200"/></td>
-    <td><img src="screenshots/8_Profile_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/9_RecipeDetailsView_Dark.png" width="220" alt="Recipe Details – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/9_RecipeDetailsView_Light.png" width="220" alt="Recipe Details – Light"/></td>
   </tr>
   <tr>
-    <td><img src="screenshots/9_Settings.png" width="200"/></td>
-    <td><img src="screenshots/9_Settings_Light.png" width="200"/></td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/10_Rate_Chef.png" width="200"/></td>
-    <td><img src="screenshots/10_Rate_Chef_Light.png" width="200"/></td>
-  </tr>
-    <tr>
-    <td><img src="screenshots/11_Chef_Profile.png" width="200"/></td>
-    <td><img src="screenshots/11_Chef_Profile_Light.png" width="200"/></td>
-  </tr>
-    <tr>
-    <td><img src="screenshots/12_Favourite_Menu.png" width="200"/></td>
-    <td><img src="screenshots/12_Favourite_Menu_Light.png" width="200"/></td>
-  </tr>
-    <tr>
-    <td><img src="screenshots/13_Search.png" width="200"/></td>
-    <td><img src="screenshots/13_Search_Light.png" width="200"/></td>
+    <td align="center"><img src="screenshots/rounded/10_ChefDetailsView_Dark.png" width="220" alt="Chef Details – Dark"/></td>
+    <td align="center"><img src="screenshots/rounded/10_ChefDetailsView_Light.png" width="220" alt="Chef Details – Light"/></td>
   </tr>
 </table>
 
+> Screenshots in `screenshots/rounded/` are generated from the originals in `screenshots/` with `scripts/round_corners.py`, so they have iPhone-style rounded corners.
+
 ---
-
-## Screenshots – Dark & Light Mode
-
-| Dark Mode | Light Mode |
-|---|---|
-| ![Landing](screenshots/1_Landing.png) | ![Landing Light](screenshots/1_Landing_Light.png) |
-| ![Home](screenshots/2_Home.png) | ![Home Light](screenshots/2_Home_Light.png) |
-| ![Recipe Details](screenshots/3_Recipe_Details.png) | ![Recipe Details Light](screenshots/3_Recipe_Details_Light.png) |
-| ![Chef Details](screenshots/4_Chef_Details.png) | ![Chef Details Light](screenshots/4_Chef_Details_Light.png) |
-| ![Favourites](screenshots/5_Favourites.png) | ![Favourites Light](screenshots/5_Favourites_Light.png) |
-| ![Favourites Empty](screenshots/5_Favourites_Empty.png) | ![Favourites Empty Light](screenshots/5_Favourites_Empty_Light.png) |
-| ![Login](screenshots/6_Login.png) | ![Login Light](screenshots/6_Login_Light.png) |
-| ![Register](screenshots/7_Register.png) | ![Register Light](screenshots/7_Register_Light.png) |
-| ![Profile](screenshots/8_Profile.png) | ![Profile Light](screenshots/8_Profile_Light.png) |
-| ![Settings](screenshots/9_Settings.png) | ![Settings Light](screenshots/9_Settings_Light.png) |
-| ![Rate Chef](screenshots/10_Rate_Chef.png) | ![Rate Chef Light](screenshots/10_Rate_Chef_Light.png) |
-| ![Chef Profile](screenshots/11_Chef_Profile.png) | ![Chef Profile Light](screenshots/11_Chef_Profile_Light.png) |
-| ![Favourite Menu](screenshots/12_Favourite_Menu.png) | ![Favourite Menu Light](screenshots/12_Favourite_Menu_Light.png) |
-| ![Search](screenshots/13_Search.png) | ![Search Light](screenshots/13_Search_Light.png) |
 
 ## Features
 
@@ -269,4 +232,3 @@ Both pairs are high-contrast against their matching background/surface colors. T
 - Recommended implementation: define each split color as a Color Set in the Xcode asset catalog with **Any Appearance** and **Dark Appearance** variants, then reference via `Color("ColorName")` in SwiftUI rather than hardcoding hex values in code. Primary Coral can be a single flat Color Set with no Dark variant.
 - Always test contrast against actual UI surfaces (cards, buttons, list backgrounds) — not just pure white/black — before shipping.
 - **Common wiring bug:** if a text color renders correctly in light mode but fails contrast in dark mode (e.g. Primary Text showing as `#2B1B16` — the *light-mode* value — against a dark background), the Color Set almost certainly has no Dark Appearance variant configured, or the color was hardcoded in code (`Color(hex:)` / static `UIColor`) instead of referencing the named asset (`Color("PrimaryText")` / `UIColor(named:)`). Verify every text/background Color Set has both "Any" and "Dark" swatches explicitly set before shipping.
-
