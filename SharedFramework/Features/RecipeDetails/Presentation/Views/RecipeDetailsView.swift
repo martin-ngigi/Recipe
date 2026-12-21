@@ -372,38 +372,20 @@ struct RecipeDetailsView: View {
                 ]
             )
         }
+        .inbuiltAlertDialog(
+            isPresented: $recipeDetailsViewModels.isShowAlertDialog,
+            entity: recipeDetailsViewModels.dialogEntity
+        )
         .overlay {
-            Group {
-                if recipeDetailsViewModels.isShowAlertDialog {
-                    CustomAlertDialog(
-                        isPresented: $recipeDetailsViewModels.isShowAlertDialog,
-                        title: recipeDetailsViewModels.dialogEntity.title,
-                        text: recipeDetailsViewModels.dialogEntity.message,
-                        confirmButtonText: recipeDetailsViewModels.dialogEntity.confirmButtonText,
-                        dismissButtonText: recipeDetailsViewModels.dialogEntity.dismissButtonText,
-                        imageName: recipeDetailsViewModels.dialogEntity.icon,
-                        onDismiss: {
-                            if let onDismiss = recipeDetailsViewModels.dialogEntity.onDismiss {
-                                onDismiss()
-                            }
-                        },
-                        onConfirmation: {
-                            if let onConfirm = recipeDetailsViewModels.dialogEntity.onConfirm {
-                                onConfirm()
-                            }
-                        }
-                    )
-                }
-                else if recipeDetailsViewModels.isShowIngredientImageOverlay {
-                    ImageOverlay(
-                        image: recipeDetailsViewModels.ingredientImage ?? "",
-                        imageWidth: .infinity,
-                        imageHeight: 300,
-                        onDismiss: {
-                            recipeDetailsViewModels.updateIsShowIngredientImageOverlay(value: false)
-                        }
-                    )
-                }
+            if recipeDetailsViewModels.isShowIngredientImageOverlay {
+                ImageOverlay(
+                    image: recipeDetailsViewModels.ingredientImage ?? "",
+                    imageWidth: .infinity,
+                    imageHeight: 300,
+                    onDismiss: {
+                        recipeDetailsViewModels.updateIsShowIngredientImageOverlay(value: false)
+                    }
+                )
             }
         }
         .overlay {

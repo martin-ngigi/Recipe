@@ -185,12 +185,15 @@ struct ChefDetailsView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .tint(Color.theme.primaryColor)
         .sensoryFeedback(.selection, trigger: chefViewModel.isShowAllRecipeItems)
         .task {
             await onViewAppear()
         }
+        .inbuiltAlertDialog(
+            isPresented: $chefViewModel.isShowAlertDialog,
+            entity: chefViewModel.dialogEntity
+        )
         .overlay {
             Group {
                 if chefViewModel.isShowRating {
@@ -202,22 +205,6 @@ struct ChefDetailsView: View {
                         },
                         onSubmit: { rate, comment in
                             Task { await createUpdateRate(rate: rate, comment: comment) }
-                        }
-                    )
-                }
-                else if chefViewModel.isShowAlertDialog {
-                    CustomAlertDialog(
-                        isPresented: $chefViewModel.isShowAlertDialog,
-                        title: chefViewModel.dialogEntity.title,
-                        text: chefViewModel.dialogEntity.message,
-                        confirmButtonText: chefViewModel.dialogEntity.confirmButtonText,
-                        dismissButtonText: chefViewModel.dialogEntity.dismissButtonText,
-                        imageName: chefViewModel.dialogEntity.icon,
-                        onDismiss: {
-                            chefViewModel.dialogEntity.onDismiss?()
-                        },
-                        onConfirmation: {
-                            chefViewModel.dialogEntity.onConfirm?()
                         }
                     )
                 }

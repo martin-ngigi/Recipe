@@ -188,23 +188,10 @@ struct RegisterView: View {
                 isPresented: $loginViewModel.states.isPopNotificationPresented
             )
         }
-        .overlay {
-            CustomAlertDialog(
-                isPresented: $registerViewModel.isShowAlertDialog,
-                title: registerViewModel.dialogEntity.title,
-                text: registerViewModel.dialogEntity.message,
-                confirmButtonText: registerViewModel.dialogEntity.confirmButtonText,
-                dismissButtonText: registerViewModel.dialogEntity.dismissButtonText,
-                imageName: registerViewModel.dialogEntity.icon,
-                onDismiss: {
-                    registerViewModel.dialogEntity.onDismiss?()
-                },
-                onConfirmation: {
-                    registerViewModel.dialogEntity.onConfirm?()
-                }
-            )
-        }
-
+        .inbuiltAlertDialog(
+            isPresented: $registerViewModel.isShowAlertDialog,
+            entity: registerViewModel.dialogEntity
+        )
     }
 
 
