@@ -73,7 +73,7 @@ struct CustomInbuiltAlertDialog: ViewModifier {
                 }
                
                 if !confirmButtonText.isEmpty {
-                    Button(dismissButtonText, role: .confirm) {
+                    Button(confirmButtonText, role: .confirm) {
                         onConfirmation()
                     }
                     .keyboardShortcut(.defaultAction) // Makes it have primary color

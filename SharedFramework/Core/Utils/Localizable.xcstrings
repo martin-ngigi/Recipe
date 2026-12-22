@@ -19,6 +19,9 @@
     "“%@” — " : {
 
     },
+    "“%@” will be removed from your favourites." : {
+
+    },
     "(%lld)" : {
 
     },
@@ -80,7 +83,7 @@
     "All Recipes" : {
 
     },
-    "Already have account? %@" : {
+    "Already have an account?" : {
 
     },
     "Angle Animation" : {
@@ -98,7 +101,7 @@
     "Are you sure you want to empty the trash?" : {
 
     },
-    "Are you sure you wish to remove this item from favourites ?" : {
+    "Are you sure you wish to remove %@ from favourites ?" : {
 
     },
     "Are you sure?" : {
@@ -119,10 +122,22 @@
     "Chefs" : {
 
     },
+    "Clear text" : {
+
+    },
     "Contact Chef" : {
 
     },
     "Contacts Only" : {
+
+    },
+    "Continue with Apple" : {
+
+    },
+    "Continue with Facebook" : {
+
+    },
+    "Continue with Google" : {
 
     },
     "Cook Like a chef" : {
@@ -131,7 +146,13 @@
     "Cook Like a Chef" : {
 
     },
-    "Create" : {
+    "Couldn’t Share Recipe" : {
+
+    },
+    "Create one" : {
+
+    },
+    "Create your account" : {
 
     },
     "Customize your settings" : {
@@ -149,16 +170,19 @@
     "Delete Account:" : {
 
     },
+    "Dimmed" : {
+
+    },
     "Discover best recipes" : {
 
     },
     "Dismiss" : {
 
     },
-    "Done" : {
+    "Don't have an account?" : {
 
     },
-    "Dont have account? %@" : {
+    "Done" : {
 
     },
     "Edit" : {
@@ -173,10 +197,16 @@
     "Empty Trash" : {
 
     },
+    "Explore recipes by taste" : {
+
+    },
     "Failed to fetch user..." : {
 
     },
     "FAQs" : {
+
+    },
+    "Favorite" : {
 
     },
     "Feedback and ratings" : {
@@ -185,13 +215,19 @@
     "Filtered by" : {
 
     },
-    "First things first" : {
+    "First and last name" : {
 
     },
     "Flag" : {
 
     },
+    "Flavors >" : {
+
+    },
     "Font" : {
+
+    },
+    "Forgot password?" : {
 
     },
     "Get Started" : {
@@ -204,6 +240,9 @@
 
     },
     "Hello, World!" : {
+
+    },
+    "Hide password" : {
 
     },
     "Ingredients" : {
@@ -221,16 +260,19 @@
     "Leave a Comment" : {
 
     },
-    "Let's log you in" : {
+    "Loading" : {
 
     },
-    "Let's sign you up" : {
+    "Loading favourites" : {
 
     },
     "Location" : {
 
     },
-    "Login" : {
+    "Log in" : {
+
+    },
+    "Log in to pick up where you left off." : {
 
     },
     "Logout:" : {
@@ -248,10 +290,16 @@
     "Name:" : {
 
     },
+    "New Recipes" : {
+
+    },
     "Next" : {
 
     },
     "No chefs found. Try searching for something else." : {
+
+    },
+    "No Favourites Yet" : {
 
     },
     "No notes" : {
@@ -275,13 +323,22 @@
     "Notifications turned %@" : {
 
     },
+    "OK" : {
+
+    },
+    "Opens recipe details" : {
+
+    },
     "Options" : {
 
     },
-    "Or Login with" : {
+    "Or continue with" : {
 
     },
-    "Or Sign in with" : {
+    "Or sign up with" : {
+
+    },
+    "Password" : {
 
     },
     "Personal Details" : {
@@ -343,16 +400,25 @@
     "Recipes" : {
 
     },
+    "Register" : {
+
+    },
     "Remove" : {
+
+    },
+    "Remove %@ from favourites" : {
 
     },
     "Remove from favourites" : {
 
     },
-    "Reset Password" : {
+    "Remove from Favourites" : {
 
     },
-    "Reset Password?" : {
+    "Remove from Favourites?" : {
+
+    },
+    "Reset Password" : {
 
     },
     "Retry" : {
@@ -370,7 +436,7 @@
     "Search coming soon.." : {
 
     },
-    "Search favourite..." : {
+    "Search favourites" : {
 
     },
     "Search notifications" : {
@@ -383,6 +449,9 @@
 
     },
     "See All" : {
+
+    },
+    "See all new recipes" : {
 
     },
     "See all popular chefs" : {
@@ -421,6 +490,9 @@
     "Show Inspector" : {
 
     },
+    "Show password" : {
+
+    },
     "Show Popover" : {
 
     },
@@ -430,6 +502,15 @@
     "Show Transactions" : {
 
     },
+    "Sign up with Apple" : {
+
+    },
+    "Sign up with Facebook" : {
+
+    },
+    "Sign up with Google" : {
+
+    },
     "SMS" : {
 
     },
@@ -437,6 +518,12 @@
 
     },
     "Status" : {
+
+    },
+    "Tap me" : {
+
+    },
+    "Tap the heart on any recipe to save it here for quick access." : {
 
     },
     "Text Size" : {
@@ -454,10 +541,16 @@
     "Trending Recipes" : {
 
     },
+    "Unfavorite" : {
+
+    },
     "Unread" : {
 
     },
     "Unread %@" : {
+
+    },
+    "Username or email" : {
 
     },
     "Vertical Stretch Animation" : {
@@ -467,6 +560,9 @@
 
     },
     "View Profile & Recipes" : {
+
+    },
+    "Welcome back" : {
 
     },
     "WhatsApp" : {

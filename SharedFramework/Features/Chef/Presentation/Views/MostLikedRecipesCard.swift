@@ -28,7 +28,7 @@ struct MostLikedRecipesCard: View {
             .cornerRadius(Guidelines.cornerRadius)
             .foregroundColor(Color.theme.blackAndWhite)
 
-            VStack(alignment: .leading, spacing: 2){
+            VStack(alignment: .leading, spacing: 4){ 
                 Text(recipe.name)
                     .font(.headline)
                     .foregroundColor(Color.theme.blackAndWhite)

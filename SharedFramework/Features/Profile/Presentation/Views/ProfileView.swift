@@ -156,26 +156,10 @@ struct ProfileView: View {
         .onAppear {
             profileViewModel.updateUser(value: loginViewModel.fetchUserFromLocalStorage())
         }
-        .overlay {
-            CustomAlertDialog(
-                isPresented: $profileViewModel.isShowAlertDialog,
-                title: profileViewModel.dialogEntity.title,
-                text: profileViewModel.dialogEntity.message,
-                confirmButtonText: profileViewModel.dialogEntity.confirmButtonText,
-                dismissButtonText: profileViewModel.dialogEntity.dismissButtonText,
-                imageName: profileViewModel.dialogEntity.icon,
-                onDismiss: {
-                    if let onDismiss = profileViewModel.dialogEntity.onDismiss {
-                        onDismiss()
-                    }
-                },
-                onConfirmation: {
-                    if let onConfirm = profileViewModel.dialogEntity.onConfirm {
-                        onConfirm()
-                    }
-                }
-            )
-        }
+        .inbuiltAlertDialog(
+            isPresented: $profileViewModel.isShowAlertDialog,
+            entity: profileViewModel.dialogEntity
+        )
     }
 }
 

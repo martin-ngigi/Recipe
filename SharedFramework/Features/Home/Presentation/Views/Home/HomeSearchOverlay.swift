@@ -13,81 +13,108 @@
 
 import SwiftUI
 
-struct HomeSearchOverlay: View {
-    @Binding var searchField: String
-    @Binding var isShowSearchResults: Bool
-    @Binding var recipePage: Int
-    @Binding var chefPage: Int
-    var isLoading: Bool
-    var onSearchTextChange: (String) -> Void
-    var recipes: [RecipeModel]
-    var chefs: [UserModel]
-    var onTapRecipe: (RecipeModel) -> Void
-    var onTapChef: (UserModel) -> Void
+import SwiftUI
 
-    var body: some View {
-        ZStack {
-            if isShowSearchResults {
-                Color.black.opacity(0.8)
-                    .edgesIgnoringSafeArea(.all)
-                    .onTapGesture {
-                        isShowSearchResults.toggle()  // dismiss the overlay if user taps outside.
-                    }
+enum SearchScope: CaseIterable, Identifiable {
+    case all, recipes, chefs
 
-                VStack {
-                    ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            BorderedInputField(
-                                text: $searchField,
-                                placeholder: "Search recipes...",
-                                error: "",
-                                hasClearButton: true,
-                                onTextChange: { text in
-                                    onSearchTextChange(text)
-                                }
-                            )
+    var id: Self { self }
 
-                            // ProgressView
-                            if isLoading {
-                                VStack(alignment: .center) {
-                                    ProgressView()
-                                        .progressViewStyle(.circular)
-                                }
-                                .frame(width: UIScreen.main.bounds.width * 0.8)
-                            }
-
-                            SearchOverlayView(
-                                recipePage: $recipePage,
-                                chefPage: $chefPage,
-                                recipes: recipes,
-                                chefs: chefs,
-                                onTapRecipe: { recipe in
-                                    onTapRecipe(recipe)
-                                },
-                                onTapChef: { chef in
-                                    onTapChef(chef)
-                                }
-                            )
-
-                        }
-                    }
-                    .background(Color.theme.whiteAndBlack.opacity(0.9))
-                    .cornerRadius(Guidelines.cornerRadius)
-                    .frame(maxWidth: UIScreen.main.bounds.width * 0.94)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Guidelines.cornerRadius)
-                            .stroke(Color.theme.primaryColor, lineWidth: 1)
-                    )
-                    .padding()
-                    .shadow(radius: 10)
-                    .frame(maxHeight: UIScreen.main.bounds.height * 0.7)
-                }
-            }
+    var title: String {
+        switch self {
+        case .all: "All"
+        case .recipes: "Recipes"
+        case .chefs: "Chefs"
         }
-        // .offset(y: 10) // Start below the search bar
     }
 }
 
+enum SearchOutcome {
+    case success(recipes: [RecipeModel], chefs: [UserModel])
+    case failure(String)
+}
+
+struct SearchResultsView: View {
+    let query: String
+    let scope: SearchScope
+    @Binding var recipePage: Int
+    @Binding var chefPage: Int
+    let search: (String) async -> SearchOutcome
+    let onTapRecipe: (RecipeModel) -> Void
+    let onTapChef: (UserModel) -> Void
+
+    private enum Phase {
+        case loading
+        case loaded(recipes: [RecipeModel], chefs: [UserModel])
+        case failed(String)
+    }
+
+    private struct Request: Equatable {
+        var query: String
+        var attempt: Int
+    }
+
+    @State private var phase: Phase = .loading
+    @State private var attempt = 0
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .loading:
+                ProgressView("Searching…")
+
+            case .failed(let message):
+                ContentUnavailableView {
+                    Label("Search Unavailable", systemImage: "exclamationmark.magnifyingglass")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("Try Again") { attempt += 1 }
+                        .buttonStyle(.bordered)
+                }
+
+            case .loaded(let allRecipes, let allChefs):
+                let recipes = scope == .chefs ? [] : allRecipes
+                let chefs = scope == .recipes ? [] : allChefs
+
+                if recipes.isEmpty && chefs.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else {
+                    ScrollView {
+                        SearchOverlayView(
+                            recipePage: $recipePage,
+                            chefPage: $chefPage,
+                            recipes: recipes,
+                            chefs: chefs,
+                            onTapRecipe: onTapRecipe,
+                            onTapChef: onTapChef
+                        )
+                        .padding(.horizontal, Guidelines.horizontalPadding)
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
+        .task(id: Request(query: query, attempt: attempt)) {
+            phase = .loading
+            let outcome = await search(query)
+
+            // Never let a stale response replace results for a newer query.
+            guard !Task.isCancelled else { return }
+
+            switch outcome {
+            case .success(let recipes, let chefs):
+                phase = .loaded(recipes: recipes, chefs: chefs)
+            case .failure(let message):
+                phase = .failed(message)
+            }
+        }
+    }
+}
+
+/*
 #Preview {
     HomeSearchOverlay(
         searchField: .constant(""),
@@ -108,3 +135,4 @@ struct HomeSearchOverlay: View {
         }
     )
 }
+*/

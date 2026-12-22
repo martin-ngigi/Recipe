@@ -17,7 +17,7 @@ enum Route: Hashable {
     case landing
 
     case login
-    case register(isBackButtonHidden: Bool)
+    case register
 
     case dashboard
     case home

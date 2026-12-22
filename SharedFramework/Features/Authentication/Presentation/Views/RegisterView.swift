@@ -14,270 +14,348 @@
 import SwiftUI
 
 struct RegisterView: View {
-    let isBackButtonHidden: Bool
     @Environment(\.dismiss) var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject var router: Router
     @FocusState var focusedInputField: RegisterInputFields?
     @StateObject var registerViewModel = RegisterViewModel()
     @StateObject var loginViewModel = LoginViewModel()
 
+    // Haptic triggers
+    @State private var successCount = 0
+    @State private var failureCount = 0
+
+    private var isRegistering: Bool { registerViewModel.registeState == .isLoading }
+    private var isGoogleLoading: Bool { loginViewModel.loginState == .isLoading }
+    private var nameError: String { registerViewModel.registerErrors["name"] ?? "" }
+    private var emailError: String { registerViewModel.registerErrors["email"] ?? "" }
+    private var passwordError: String { registerViewModel.registerErrors["password"] ?? "" }
+
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 10) {
-                VStack(spacing: 0) {
-                    Text("Glad that you are ready to join us!")
-                        .font(.appBody)
+        List {
+            Section {
+                VStack(spacing: 16) {
+                    Image("login_illustration")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 160, height: 160)
+                        .accessibilityHidden(true)
 
-                    Text("Let's sign you up")
-                        .font(.appLargeTitle)
-                }
+                    VStack(spacing: 4) {
+                        Text("Create your account")
+                            .font(.largeTitle.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
 
-                Image("login_illustration")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 200, height: 200)
-
-                VStack(spacing: 10) {
-
-                    BorderedInputField(
-                        text: $registerViewModel.name,
-                        placeholder: "John Doe",
-                        description: "First and Last Name",
-                        error: registerViewModel.registerErrors["name"] ?? "",
-                        onTextChange: { text in
-                            registerViewModel.updateName(value: text)
-                        }
-                    )
-                    .focused($focusedInputField, equals: .name)
-
-                    BorderedInputField(
-                        text: $registerViewModel.email,
-                        placeholder: "myemail@gmail.com",
-                        description: "Email",
-                        error: registerViewModel.registerErrors["email"] ?? "",
-                        keyboardType: .emailAddress,
-                        onTextChange: { text in
-                            registerViewModel.updateEmail(value: text)
-                        }
-                    )
-                    .focused($focusedInputField, equals: .email)
-
-                    BorderedPasswordField(
-                        password: $registerViewModel.password,
-                        placeholder: "MyP@ss10",
-                        description: "Password",
-                        error: registerViewModel.registerErrors["password"] ?? "",
-                        isSecure: loginViewModel.isSecure,
-                        onToggleAction: {
-                            registerViewModel.isSecure.toggle()
-                        },
-                        onTextChange: { text in
-                            registerViewModel.updatePassword(value: text)
-                        }
-                    )
-                    .focused($focusedInputField, equals: .password)
-
-                    Button {
-                        router.pop()
-                    } label: {
-                        Text("Already have account? \(Text("Login").foregroundColor(Color.blue))")
-                            .font(.appFootnote)
-                            .underline()
+                        Text("Glad that you are ready to join us!")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-
-                }
-
-                CustomButton(
-                    buttonName: "Register",
-                    borderColor: Color.clear,
-                    isDisabled: !registerViewModel.isRegisterEnabled,
-                    onTap: {
-                        Task {
-                            await registerViewModel.emailAndPasswordRegister(
-                                onSuccess: {
-                                    registerViewModel.updateIsShowAlertDialog(value: true)
-                                    registerViewModel.updateDialogEntity(
-                                        value: DialogEntity(
-                                            title: "Registration Successful!",
-                                            message:
-                                                "Welcome to the community! Please check"
-                                                + "your email for verification link and proceed to login.",
-                                            icon: "",
-                                            confirmButtonText: "Proceed",
-                                            dismissButtonText: "",
-                                            onConfirm: {
-                                                registerViewModel.updateIsShowAlertDialog(value: false)
-                                                dismiss()
-                                            },
-                                            onDismiss: {
-                                                registerViewModel.updateIsShowAlertDialog(value: false)
-                                            }
-                                        )
-                                    )
-                                },
-                                onFailure: { error in
-                                    registerViewModel.updateIsShowAlertDialog(value: true)
-                                    registerViewModel.updateDialogEntity(
-                                        value: DialogEntity(
-                                            title: "Registration Failed.",
-                                            message: error,
-                                            icon: "",
-                                            confirmButtonText: "",
-                                            dismissButtonText: "Okay",
-                                            onConfirm: {
-                                                registerViewModel.updateIsShowAlertDialog(value: false)
-                                            },
-                                            onDismiss: {
-                                                registerViewModel.updateIsShowAlertDialog(value: false)
-                                            }
-                                        )
-                                    )
-                                }
-                            )
-                        }
-                    }
-                )
-                .padding(.top, 20)
-
-                Text("Or Sign in with")
-                    .font(.custom("\(LocalState.selectedFontPrefix)-Light", size: 14))
-
-                HStack {
-                    SocialAuthItemView(
-                        image: "apple_icon",
-                        onTap: {
-                            registerViewModel.updateIsShowAlertDialog(value: true)
-                            registerViewModel.updateDialogEntity(
-                                value: DialogEntity(
-                                    title: "Coming Soon!",
-                                    message: "Apple authentication is coming soon.",
-                                    icon: "",
-                                    confirmButtonText: "",
-                                    dismissButtonText: "Okay",
-                                    onConfirm: {
-                                        registerViewModel.updateIsShowAlertDialog(value: false)
-                                    },
-                                    onDismiss: {
-                                        registerViewModel.updateIsShowAlertDialog(value: false)
-                                    }
-                                )
-                            )
-                        }
-                    )
-
-                    SocialAuthItemView(
-                        image: "google",
-                        onTap: {
-                            Task {
-                                await loginViewModel.googleAuthentication(
-                                    onSuccess: { _ in
-                                        Task {
-                                            
-                                            loginViewModel.updatePopNotificationData(
-                                                data: PopNotificationData(
-                                                    title: "Registration Success",
-                                                    message: "You have been authentication successfully using Google.",
-                                                    type: .success
-                                                ),
-                                                isPresented: true
-                                            )
-                                            await loginViewModel.sleep(nanoseconds: 1_000_000_000)  // 1.0 sec
-                                            LocalState.isLogedIn = true
-                                            dismiss()
-                                        }
-                                    },
-                                    onFailure: { error in
-                                        loginViewModel.updateIsShowAlertDialog(value: true)
-                                        loginViewModel.updateDialogEntity(
-                                            value: DialogEntity(
-                                                title: "Authentication Failed",
-                                                titleColor: Color.red,
-                                                message: error,
-                                                icon: "",
-                                                confirmButtonText: "",
-                                                dismissButtonText: "Okay",
-                                                onConfirm: {
-                                                    loginViewModel.updateIsShowAlertDialog(value: false)
-                                                },
-                                                onDismiss: {
-                                                    loginViewModel.updateIsShowAlertDialog(value: false)
-                                                }
-                                            )
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    )
-
-                    SocialAuthItemView(
-                        image: "facebook",
-                        onTap: {
-                            registerViewModel.updateIsShowAlertDialog(value: true)
-                            registerViewModel.updateDialogEntity(
-                                value: DialogEntity(
-                                    title: "Coming Soon!",
-                                    message: "Facebook authentication is coming soon.",
-                                    icon: "",
-                                    confirmButtonText: "",
-                                    dismissButtonText: "Okay",
-                                    onConfirm: {
-                                        registerViewModel.updateIsShowAlertDialog(value: false)
-                                    },
-                                    onDismiss: {
-                                        registerViewModel.updateIsShowAlertDialog(value: false)
-                                    }
-                                )
-                            )
-                        }
-                    )
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.bottom, 50)
-
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 32, trailing: 0))
+                .listRowSeparator(.hidden)
             }
-            .padding()
+
+            Section {
+                FormFieldRow(
+                    kind: .text,
+                    text: $registerViewModel.name,
+                    title: "First and last name",
+                    placeholder: "First and last name",
+                    systemImage: "person.fill",
+                    errorMessage: nameError,
+                    isFocused: focusedInputField == .name,
+                    textContentType: .name,
+                    autocapitalization: .words,
+                    submitLabel: .next,
+                    onSubmit: { focusedInputField = .email },
+                    onTextChange: { registerViewModel.updateName(value: $0) }
+                )
+                .focused($focusedInputField, equals: .name)
+
+                FormFieldRow(
+                    kind: .text,
+                    text: $registerViewModel.email,
+                    title: "Email",
+                    placeholder: "Email",
+                    systemImage: "envelope.fill",
+                    errorMessage: emailError,
+                    isFocused: focusedInputField == .email,
+                    keyboardType: .emailAddress,
+                    textContentType: .emailAddress,
+                    submitLabel: .next,
+                    onSubmit: { focusedInputField = .password },
+                    onTextChange: { registerViewModel.updateEmail(value: $0) }
+                )
+                .focused($focusedInputField, equals: .email)
+
+                FormFieldRow(
+                    kind: .secure,
+                    text: $registerViewModel.password,
+                    title: "Password",
+                    placeholder: "Password",
+                    systemImage: "lock.fill",
+                    errorMessage: passwordError,
+                    isFocused: focusedInputField == .password,
+                    isRevealed: !registerViewModel.isSecure,
+                    textContentType: .newPassword, 
+                    submitLabel: .go,
+                    onSubmit: { register() },
+                    onToggleReveal: { toggleRevealPassword() },
+                    onTextChange: { registerViewModel.updatePassword(value: $0) }
+                )
+                .focused($focusedInputField, equals: .password)
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !nameError.isEmpty { FormErrorLabel(message: nameError) }
+                    if !emailError.isEmpty { FormErrorLabel(message: emailError) }
+                    if !passwordError.isEmpty { FormErrorLabel(message: passwordError) }
+                }
+                .animation(
+                    reduceMotion ? nil : .easeOut(duration: 0.2),
+                    value: nameError + emailError + passwordError
+                )
+            }
+            
+            Section{
+                CustomButton(
+                    buttonName: "Register",
+                    isDisabled: !registerViewModel.isRegisterEnabled,
+                    isLoading: isRegistering,
+                    onTap: {
+                        register()
+                    }
+                )
+            } footer: {
+                HStack(spacing: 4) {
+                    
+                    Text("Already have an account?")
+
+                    Text("Log in")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.theme.primaryColor)
+                        .tappableArea(onTap: { dismiss() })
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+            
+            Section {
+                HStack(spacing: 16) {
+                    socialButton(title: "Sign up with Apple", image: "apple") {
+                        showComingSoon(provider: "Apple")
+                    }
+                    socialButton(title: "Sign up with Google", image: "google") {
+                        googleSignUp()
+                    }
+                    socialButton(title: "Sign up with Facebook", image: "facebook") {
+                        showComingSoon(provider: "Facebook")
+                    }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } header: {
+                Text("Or sign up with")
+                    .textCase(nil)
+                    .frame(maxWidth: .infinity)
+            }
+            
         }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
+        .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(.basedOnSize)
+        .allowsHitTesting(!isRegistering && !isGoogleLoading)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .sensoryFeedback(.success, trigger: successCount)
+        .sensoryFeedback(.error, trigger: failureCount)
         .customToolbar(
             title: "",
             onTapBack: {
                 dismiss()
             }
         )
-        .fullScreenProgressOverlay(
-            isShowing: registerViewModel.registeState == .isLoading || loginViewModel.loginState == .isLoading
-        )
+        .fullScreenProgressOverlay(isShowing: isGoogleLoading)
         .overlay {
             CustomPushNotificationView(
                 data: loginViewModel.states.popNotificationData,
                 isPresented: $loginViewModel.states.isPopNotificationPresented
             )
         }
-        .overlay {
-            CustomAlertDialog(
-                isPresented: $registerViewModel.isShowAlertDialog,
-                title: registerViewModel.dialogEntity.title,
-                text: registerViewModel.dialogEntity.message,
-                confirmButtonText: registerViewModel.dialogEntity.confirmButtonText,
-                dismissButtonText: registerViewModel.dialogEntity.dismissButtonText,
-                imageName: registerViewModel.dialogEntity.icon,
-                onDismiss: {
-                    if let onDismiss = registerViewModel.dialogEntity.onDismiss {
-                        onDismiss()
-                    }
+        .inbuiltAlertDialog(
+            isPresented: $registerViewModel.isShowAlertDialog,
+            entity: registerViewModel.dialogEntity
+        )
+    }
+
+
+    private func socialButton(title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+                .frame(maxWidth: .infinity, minHeight: 28)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.roundedRectangle(radius: Guidelines.cornerRadius))
+        .controlSize(.large)
+        .tint(.primary)
+        .accessibilityLabel(Text(title))
+    }
+
+    private func toggleRevealPassword() {
+        let wasFocused = focusedInputField == .password
+        registerViewModel.isSecure.toggle()
+        if wasFocused {
+            Task { @MainActor in focusedInputField = .password }
+        }
+    }
+
+    private func focusFirstInvalidField() {
+        if registerViewModel.name.isEmpty || !nameError.isEmpty {
+            focusedInputField = .name
+        } else if registerViewModel.email.isEmpty || !emailError.isEmpty {
+            focusedInputField = .email
+        } else {
+            focusedInputField = .password
+        }
+    }
+
+    private func register() {
+        guard !isRegistering else { return }
+        guard registerViewModel.isRegisterEnabled else {
+            // Reached via the keyboard's Go key with invalid input.
+            focusFirstInvalidField()
+            failureCount += 1
+            return
+        }
+        focusedInputField = nil
+
+        Task {
+            await registerViewModel.emailAndPasswordRegister(
+                onSuccess: {
+                    successCount += 1
+                    registerViewModel.updateIsShowAlertDialog(value: true)
+                    registerViewModel.updateDialogEntity(
+                        value: DialogEntity(
+                            title: "Registration Successful!",
+                            message:
+                                "Welcome to the community! Please check "
+                                + "your email for the verification link and proceed to login.",
+                            icon: "",
+                            confirmButtonText: "Proceed",
+                            dismissButtonText: "",
+                            onConfirm: {
+                                registerViewModel.updateIsShowAlertDialog(value: false)
+                                dismiss()
+                            },
+                            onDismiss: {
+                                registerViewModel.updateIsShowAlertDialog(value: false)
+                            }
+                        )
+                    )
                 },
-                onConfirmation: {
-                    if let onConfirm = registerViewModel.dialogEntity.onConfirm {
-                        onConfirm()
-                    }
+                onFailure: { error in
+                    failureCount += 1
+                    registerViewModel.updateIsShowAlertDialog(value: true)
+                    registerViewModel.updateDialogEntity(
+                        value: DialogEntity(
+                            title: "Registration Failed.",
+                            message: error,
+                            icon: "",
+                            confirmButtonText: "",
+                            dismissButtonText: "Okay",
+                            onConfirm: {
+                                registerViewModel.updateIsShowAlertDialog(value: false)
+                            },
+                            onDismiss: {
+                                registerViewModel.updateIsShowAlertDialog(value: false)
+                            }
+                        )
+                    )
                 }
             )
         }
     }
+
+    private func googleSignUp() {
+        focusedInputField = nil
+
+        Task {
+            await loginViewModel.googleAuthentication(
+                onSuccess: { _ in
+                    Task {
+                        successCount += 1
+                        loginViewModel.updatePopNotificationData(
+                            data: PopNotificationData(
+                                title: "Registration Success",
+                                message: "You have been authenticated successfully using Google.",
+                                type: .success
+                            ),
+                            isPresented: true
+                        )
+                        await loginViewModel.sleep(nanoseconds: 1_000_000_000)  // 1.0 sec
+                        LocalState.isLogedIn = true
+                        dismiss()
+                    }
+                },
+                onFailure: { error in
+                    failureCount += 1
+                    // Shown through the register dialog: this screen only presents that one,
+                    // so a dialog set on loginViewModel would never appear.
+                    registerViewModel.updateIsShowAlertDialog(value: true)
+                    registerViewModel.updateDialogEntity(
+                        value: DialogEntity(
+                            title: "Authentication Failed",
+                            titleColor: Color.red,
+                            message: error,
+                            icon: "",
+                            confirmButtonText: "",
+                            dismissButtonText: "Okay",
+                            onConfirm: {
+                                registerViewModel.updateIsShowAlertDialog(value: false)
+                            },
+                            onDismiss: {
+                                registerViewModel.updateIsShowAlertDialog(value: false)
+                            }
+                        )
+                    )
+                }
+            )
+        }
+    }
+
+    private func showComingSoon(provider: String) {
+        focusedInputField = nil
+        registerViewModel.updateIsShowAlertDialog(value: true)
+        registerViewModel.updateDialogEntity(
+            value: DialogEntity(
+                title: "Coming Soon!",
+                message: "\(provider) authentication is coming soon.",
+                icon: "",
+                confirmButtonText: "",
+                dismissButtonText: "Okay",
+                onConfirm: {
+                    registerViewModel.updateIsShowAlertDialog(value: false)
+                },
+                onDismiss: {
+                    registerViewModel.updateIsShowAlertDialog(value: false)
+                }
+            )
+        )
+    }
 }
 
 #Preview {
-    RegisterView(isBackButtonHidden: true)
-        .environmentObject(Router())
-
+    NavigationStack {
+        RegisterView()
+            .environmentObject(Router())
+    }
 }

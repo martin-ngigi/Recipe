@@ -218,4 +218,14 @@ extension View {
                     .onTapGesture(perform: onTap)
             }
     }
+    
+    @ViewBuilder
+    func customScrollEdgeEffectStyle() -> some View {
+        if #available(iOS 26.0, *) {
+            self.scrollEdgeEffectStyle(.soft, for: .top)
+        }
+        else {
+            self
+        }
+    }
 }

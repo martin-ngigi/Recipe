@@ -1,3 +1,9 @@
+/*
+* Created by Martin Wainaina on 07/10/2026
+*
+* Feel free to contribute.
+*/
+
 //
 //  UserModel.swift
 //  Recipe
@@ -15,7 +21,7 @@ class UserSwiftData {
     var name: String
     var email: String
     var openID: String
-    var authType: String
+    var authType: String?
     var avatar: String
     var role: String
     var gender: String?  // Optional
@@ -37,7 +43,7 @@ class UserSwiftData {
         name: String,
         email: String,
         openID: String,
-        authType: String,
+        authType: String? = nil,
         avatar: String,
         role: String,
         gender: String? = nil,
@@ -135,7 +141,7 @@ struct UserModel: Codable, Hashable {
 
     let userID, name, email, openID: String
     let avatar, role: String
-    let authType: String
+    let authType: String?
     let gender: String?
     let dateOfBirth: String?
     let phone: String?
@@ -153,13 +159,18 @@ struct UserModel: Codable, Hashable {
         let secondInitial = (components.count > 1 ? components[1].prefix(1) : "")
         return "\(firstInitial)\(secondInitial)".uppercased()
     }
+    
+    var avatarName: String {
+        if avatar.starts(with: "http") { return avatar }
+        return "\(Constants.BASE_URL)\(avatar)"
+    }
 
     init(
         userID: String,
         name: String,
         email: String,
         openID: String,
-        authType: String,
+        authType: String? = nil,
         avatar: String,
         role: String,
         gender: String? = nil,

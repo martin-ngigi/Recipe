@@ -14,9 +14,14 @@
 import SwiftUI
 
 @available(iOS 26.0, *)
-struct NavBariOS26AndAbove: View {
+struct NavBariOS26AndAbove<Home: View>: View {
     @EnvironmentObject var tabRouter: TabRouter
     @State private var search: String = ""
+    private let home: Home
+
+    init(@ViewBuilder home: () -> Home) {
+        self.home = home()
+    }
 
     var body: some View {
         TabView(selection: $tabRouter.selectedTab) {
@@ -27,7 +32,7 @@ struct NavBariOS26AndAbove: View {
                     systemImage: TabItemEntity.home.icon,
                     value: TabItemEntity.home
                 ) {
-                    HomeView()
+                    home
                 }
 
                 Tab(
@@ -78,18 +83,18 @@ struct NavBariOS26AndAbove: View {
                     TabItemEntity.search.title,
                     systemImage: "magnifyingglass",
                     value: TabItemEntity.search,
-                    role: .search
+                    role: .prominent
                 ) {
-                    NavigationStack{
+                    NavigationStack {
                         Text("Search coming soon..")
                             .navigationTitle("Search")
                     }
                 }
             }
-           
+
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory{
+        .tabViewBottomAccessory {
             ChefQuoteView()
         }
         .tabViewStyle(.sidebarAdaptable)
@@ -98,11 +103,67 @@ struct NavBariOS26AndAbove: View {
     }
 }
 
+
+@available(iOS 26.0, *)
+extension NavBariOS26AndAbove where Home == HomeView {
+    init() {
+        self.init { HomeView() }
+    }
+}
+
+#if DEBUG
+/// Home screen backed by mock data, so previews never hit the network.
+struct HomePreview: View {
+    @Namespace private var namespace
+    @State private var searchField = ""
+    @State private var recipePage = 0
+    @State private var chefPage = 0
+    @State private var isShowInbuiltAlert = false
+
+    var body: some View {
+        NavigationStack {
+            HomeContentView(
+                justForYouList: HomeResponseModel.mockData?.data.justForYou ?? [],
+                isJustForYouLoading: false,
+                justForYouCurrentIndex: 0,
+                onTapJustForYouItem: { _ in },
+                onUpdateJustForYouCurrentIndex: { _ in },
+                trendingRecipesList: HomeResponseModel.mockData?.data.trendingRecipes ?? [],
+                namespace: namespace,
+                onTapSeeAllTrendingRecipes: {},
+                newRecipesList: HomeResponseModel.mockData?.data.trendingRecipes ?? [],
+                popularChefsList: HomeResponseModel.mockData?.data.popularChefs ?? [],
+                isPopularChefsLoading: false,
+                onTapSeeAllPopularChefs: {},
+                searchField: $searchField,
+                recipePage: $recipePage,
+                chefPage: $chefPage,
+                search: { query in
+                    try? await Task.sleep(for: .seconds(1))
+                    let recipes = RecipeModel.dummyList.filter {
+                        $0.name.localizedStandardContains(query)
+                    }
+                    return .success(recipes: recipes, chefs: [])
+                },
+                onTapSearchRecipe: { _ in },
+                onTapSearchChef: { _ in },
+                onTapProfile: {},
+                onTapNotifications: {},
+                onRefresh: {},
+                isFullScreenLoading: false,
+                isShowInbuiltAlert: $isShowInbuiltAlert,
+                inbuiltAlert: nil,
+                onTapAlertRetry: {}
+            )
+        }
+    }
+}
+#endif
+
+@available(iOS 26.0, *)
 #Preview {
-    if #available(iOS 26.0, *) {
-        NavBariOS26AndAbove()
-    }
-    else {
-      
-    }
+    NavBariOS26AndAbove { HomePreview() }
+        .environmentObject(TabRouter())
+        .environmentObject(ThemesViewModel())
+        .environmentObject(Router())
 }

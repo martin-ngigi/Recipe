@@ -12,6 +12,7 @@
 //
 
 import Foundation
+import os
 
 extension String {
 
@@ -84,7 +85,21 @@ extension String {
 
     func decodeJSON<T: Decodable>(to type: T.Type) -> T? {
         guard let data = self.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(T.self, from: data)
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch let DecodingError.keyNotFound(key, context) {
+            Logger().debug("DEBUG: Error Missing key '\(key.stringValue)' at: \(context.codingPath.map(\.stringValue).joined(separator: " → "))")
+            return nil
+        } catch let DecodingError.typeMismatch(type, context) {
+            Logger().debug("DEBUG: Error Type mismatch for \(type) at: \(context.codingPath.map(\.stringValue).joined(separator: " → ")). \(context.debugDescription)")
+            return nil
+        } catch let DecodingError.valueNotFound(type, context) {
+            Logger().debug("DEBUG: Error  Null value for \(type) at: \(context.codingPath.map(\.stringValue).joined(separator: " → "))")
+            return nil
+        } catch {
+            Logger().debug("DEBUG: Error  Decoding error: \(error)")
+            return nil
+        }
     }
 
     func removeEmojis() -> String {

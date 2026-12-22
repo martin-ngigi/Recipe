@@ -20,10 +20,10 @@ struct RecipeDetailsView: View {
     @StateObject var favouriteRecipesViewModel = FavouriteRecipesViewModel()
     @StateObject var recipeDetailsViewModels = RecipeDetailsViewModels()
     @State var isShowDeleteDialog = false
-    @State var isDeleteSuppressed = false
-
+    @Environment(\.colorScheme) private var colorScheme
+    
     var body: some View {
-        ScrollView {
+        ScrollView(showsIndicators: false) {
             if let recipe = recipeDetailsViewModels.recipe {
                 VStack(spacing: 8) {
                     
@@ -38,17 +38,9 @@ struct RecipeDetailsView: View {
                             }
                         } label: {
                             HStack(alignment: .center, spacing: 16) {
-                                var avatar: String {
-                                    if "\( recipe.chef?.avatar ?? "")".starts(with: "http") {
-                                        return recipe.chef?.avatar ?? ""
-                                    }
-                                    else {
-                                        return "\(Constants.BASE_URL)\( recipe.chef?.avatar ?? "")"
-                                    }
-                                }
-
+                                
                                 CustomImageView(
-                                    url: avatar,
+                                    url: recipe.chef?.avatarName ?? "",
                                     width: 64,
                                     height: 64
                                 )
@@ -59,23 +51,35 @@ struct RecipeDetailsView: View {
                                     Text(recipe.chef?.name ?? "")
                                         .font(.title3)
                                         .fontWeight(.bold)
-                                    
+                                        .foregroundColor(.primary)
+
                                     Text("View Profile & Recipes")
                                         .font(.callout)
+                                        .foregroundColor(.secondary)
                                 }
-                                .foregroundColor(.white)
                                 
                                 Spacer()
                                 
                                 Image(systemName: "chevron.right")
                                     .imageScale(.small)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.secondary)
                                 
                             }
                         }
                         .buttonStyle(.plain)
                         .padding(Guidelines.horizontalPadding)
-                        .background(.ultraThinMaterial)
+                        .background {
+                            RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                .fill(.thinMaterial)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                        .fill(
+                                            colorScheme == .dark
+                                            ? Color.black.opacity(0.40)
+                                            : Color.white.opacity(0.55)
+                                        )
+                                }
+                        }
                         .clipShape(.rect(cornerRadius: Guidelines.cornerRadius))
 
                         // Title and description
@@ -85,31 +89,14 @@ struct RecipeDetailsView: View {
                                     Text(recipe.name)
                                         .font(.largeTitle)
                                         .fontWeight(.bold)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.primary)
 
                                     Spacer()
-
-                                    Button {
-                                        Task { await onTapDelete()  }
-                                    } label: {
-                                        Image(systemName: recipeDetailsViewModels.isInFavourite ? "heart.fill" : "heart")
-                                            .foregroundColor(Color.theme.primaryColor)
-                                            .padding(4)
-                                    }
-                                    .confirmationDialog("Remove from favourites", isPresented: $isShowDeleteDialog) {
-                                        Button("Remove", role: .destructive){
-                                            Task{ await removeFromFavourites() }
-                                        }
-                                    } message: {
-                                        Text("Are you sure you wish to remove this item from favourites ?")
-                                    }
-                                    .dialogSuppressionToggle(isSuppressed: $isDeleteSuppressed)
-
                                 }
                                 
                                 Text(recipe.description)
                                     .font(.callout)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.primary)
                             }
                             
                             HStack(spacing: 8) {
@@ -118,18 +105,31 @@ struct RecipeDetailsView: View {
                             }
                         }
                         .padding(Guidelines.horizontalPadding)
-                        .background(.ultraThinMaterial)
+                        .background {
+                            RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                .fill(.thinMaterial)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                        .fill(
+                                            colorScheme == .dark
+                                            ? Color.black.opacity(0.40)
+                                            : Color.white.opacity(0.55)
+                                        )
+                                }
+                        }
                         .clipShape(.rect(cornerRadius: Guidelines.cornerRadius))
                         
                         // Ingredients
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .lastTextBaseline ,spacing: 4) {
                                 Text("Ingredients")
-                                    .font(.title3)
-                                    .fontWeight(.bold)
+                                    .font(.title2)
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(.primary)
 
                                 Text("(\(recipe.ingredients.count))")
-                                    .font(.caption)
+                                    .font(.callout)
+                                    .foregroundColor(.secondary)
 
                                 Spacer()
 
@@ -159,7 +159,7 @@ struct RecipeDetailsView: View {
 
                                             if index < recipes.count - 1 {
                                                 Divider()
-                                                    .background(.white)
+                                                    .foregroundColor(.secondary)
                                                     .padding(.leading, 80)
                                             }
                                         }
@@ -195,9 +195,19 @@ struct RecipeDetailsView: View {
                             }
 
                         }
-                        .foregroundStyle(.white)
                         .padding(Guidelines.horizontalPadding)
-                        .background(.ultraThinMaterial)
+                        .background {
+                            RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                .fill(.thinMaterial)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                        .fill(
+                                            colorScheme == .dark
+                                            ? Color.black.opacity(0.40)
+                                            : Color.white.opacity(0.55)
+                                        )
+                                }
+                        }
                         .clipShape(.rect(cornerRadius: Guidelines.cornerRadius))
                         
                         VStack(alignment: .leading, spacing: 8) {
@@ -205,9 +215,11 @@ struct RecipeDetailsView: View {
                                 Text("Instructions")
                                     .font(.title2)
                                     .fontWeight(.semibold)
+                                    .foregroundColor(.primary)
 
                                 Text("(\(recipe.inststuctionsList.count))")
-                                    .font(.caption)
+                                    .font(.callout)
+                                    .foregroundColor(.secondary)
 
                                 Spacer()
 
@@ -221,11 +233,11 @@ struct RecipeDetailsView: View {
                                             .font(.subheadline.weight(.bold))
                                             .foregroundStyle(.white)
                                             .padding(12)
-                                            .background(Color.white.opacity(0.2), in: Circle())
+                                            .background(Color.primary.opacity(0.2), in: Circle())
                                         
                                         Text(instruction)
                                             .font(.body)
-                                            .foregroundColor(.white)
+                                            .foregroundColor(.primary)
                                             .lineSpacing(4)
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                             .padding(.top, 2)
@@ -234,7 +246,7 @@ struct RecipeDetailsView: View {
                                     
                                     if index < recipe.inststuctionsList.count - 1 {
                                         Divider()
-                                            .background(.white)
+                                            .foregroundColor(.secondary)
                                             .padding(.leading, 48)
                                     }
                                 }
@@ -243,19 +255,21 @@ struct RecipeDetailsView: View {
                         }
                         .foregroundStyle(.white)
                         .padding(Guidelines.horizontalPadding)
-                        .background(.ultraThinMaterial)
+                        .background {
+                            RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                .fill(.thinMaterial)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
+                                        .fill(
+                                            colorScheme == .dark
+                                            ? Color.black.opacity(0.40)
+                                            : Color.white.opacity(0.55)
+                                        )
+                                }
+                        }
                         .clipShape(.rect(cornerRadius: Guidelines.cornerRadius))
                     }
                     .padding(Guidelines.horizontalPadding/2)
-                    .background {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous)
-                                    .fill(Color.black.opacity(0.5))
-                            )
-                            .blur(radius: 15)
-                    }
                 }
             }
         }
@@ -265,11 +279,45 @@ struct RecipeDetailsView: View {
                 width: .infinity,
                 height: .infinity
             )
+            .ignoresSafeArea()
         )
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            
+            ToolbarSpacer(.flexible)
+                        
+            ToolbarItemGroup {
+                Button {
+                    Task { await onTapFavourite()  }
+                } label: {
+                    if favouriteRecipesViewModel.fetchFavouriteState == .isLoading {
+                        ProgressView()
+                    }
+                    else {
+                        let isInFavourite = recipeDetailsViewModels.recipe?.isInFavorite ?? false
+                        Label(isInFavourite  ? "Unfavorite" : "Favorite", systemImage: "heart")
+                            .symbolVariant(isInFavourite  ? .fill : .none)
+                    }
+                }
+                .confirmationDialog("Remove from favourites", isPresented: $isShowDeleteDialog) {
+                    Button("Remove", role: .destructive){
+                        Task{ await removeFromFavourites() }
+                    }
+                } message: {
+                    Text("Are you sure you wish to remove \(recipe.name) from favourites ?")
+                }
+                
+                //ShareLink(item: recipe, preview: recipe.sharePreview)
+                Button {
+                    Task { await shareRecipeAsPDF() }
+                } label: {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+            }
+            
+            ToolbarSpacer(.fixed)
+            
+            ToolbarItem {
                 Menu {
-                    
                     
                     Menu {
                         Section{
@@ -311,11 +359,11 @@ struct RecipeDetailsView: View {
         }
         .task {
             recipeDetailsViewModels.recipe = recipe
-            recipeDetailsViewModels.isInFavourite = await favouriteRecipesViewModel.checkIfIsInFavourites(
+            let _ = await favouriteRecipesViewModel.checkIfIsInFavourites(
                 recipe: recipe
             )
         }
-        .edgesIgnoringSafeArea(.top)
+        .ignoresSafeArea()
         .background(Color(.systemGroupedBackground))
         .sheet(isPresented: $recipeDetailsViewModels.isShowOpenShareSheet) {
             ShareSheetView(
@@ -324,68 +372,68 @@ struct RecipeDetailsView: View {
                 ]
             )
         }
+        .inbuiltAlertDialog(
+            isPresented: $recipeDetailsViewModels.isShowAlertDialog,
+            entity: recipeDetailsViewModels.dialogEntity
+        )
         .overlay {
-            Group {
-                if recipeDetailsViewModels.isShowAlertDialog {
-                    CustomAlertDialog(
-                        isPresented: $recipeDetailsViewModels.isShowAlertDialog,
-                        title: recipeDetailsViewModels.dialogEntity.title,
-                        text: recipeDetailsViewModels.dialogEntity.message,
-                        confirmButtonText: recipeDetailsViewModels.dialogEntity.confirmButtonText,
-                        dismissButtonText: recipeDetailsViewModels.dialogEntity.dismissButtonText,
-                        imageName: recipeDetailsViewModels.dialogEntity.icon,
-                        onDismiss: {
-                            if let onDismiss = recipeDetailsViewModels.dialogEntity.onDismiss {
-                                onDismiss()
-                            }
-                        },
-                        onConfirmation: {
-                            if let onConfirm = recipeDetailsViewModels.dialogEntity.onConfirm {
-                                onConfirm()
-                            }
-                        }
-                    )
-                }
-                else if recipeDetailsViewModels.isShowIngredientImageOverlay {
-                    ImageOverlay(
-                        image: recipeDetailsViewModels.ingredientImage ?? "",
-                        imageWidth: .infinity,
-                        imageHeight: 300,
-                        onDismiss: {
-                            recipeDetailsViewModels.updateIsShowIngredientImageOverlay(value: false)
-                        }
-                    )
-                }
+            if recipeDetailsViewModels.isShowIngredientImageOverlay {
+                ImageOverlay(
+                    image: recipeDetailsViewModels.ingredientImage ?? "",
+                    imageWidth: .infinity,
+                    imageHeight: 300,
+                    onDismiss: {
+                        recipeDetailsViewModels.updateIsShowIngredientImageOverlay(value: false)
+                    }
+                )
             }
         }
-        .toastView(toast: $recipeDetailsViewModels.toast)
-        .preferredColorScheme(.dark)
+        .overlay {
+            CustomPushNotificationView(
+                data: recipeDetailsViewModels.states.popNotificationData,
+                isPresented: $recipeDetailsViewModels.states.isPopNotificationPresented
+            )
+        }
     }
     
-    func statTile(icon: String, value: String, label: String) -> some View {
-        HStack(alignment: .lastTextBaseline){
-            
+    func statTile( icon: String, value: String, label: String) -> some View {
+
+        HStack(alignment: .bottom, spacing: 16) {
             Text(value)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
-            
+                .scaleEffect(52 / UIFont.preferredFont(forTextStyle: .largeTitle).pointSize)
+                .foregroundStyle(.primary)
+
             VStack(alignment: .leading, spacing: 2) {
-                
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.callout)
 
                 Text(label)
-                    .font(.caption)
+                    .font(.callout)
             }
-            
-            Spacer()
+            .foregroundStyle(.secondary)
         }
-        
-        .foregroundStyle(.white)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .padding(.vertical, 32)
         .padding(.horizontal, 16)
-        .background(Color.white.opacity(0.2), in: RoundedRectangle(cornerRadius: Guidelines.cornerRadius, style: .continuous))
-      }
+        .background {
+            RoundedRectangle(
+                cornerRadius: Guidelines.cornerRadius,
+                style: .continuous
+            )
+            .fill(.regularMaterial)
+            .overlay {
+                RoundedRectangle(
+                    cornerRadius: Guidelines.cornerRadius,
+                    style: .continuous
+                )
+                .stroke(
+                    Color.white.opacity(colorScheme == .dark ? 0.12 : 0.45),
+                    lineWidth: 0.5
+                )
+            }
+        }
+    }
     
     func onTapFollow(){
         recipeDetailsViewModels.updateIsShowAlertDialog(value: true)
@@ -573,33 +621,36 @@ struct RecipeDetailsView: View {
         }
     }
     
-    func onTapDelete() async {
-        if recipeDetailsViewModels.isInFavourite {
+    func onTapFavourite() async {
+        if recipeDetailsViewModels.recipe?.isInFavorite ?? false {
             isShowDeleteDialog = true
         }
         else {
             recipeDetailsViewModels.recipe?.isInFavorite = true
             await favouriteRecipesViewModel.addRecipeToFavourite(recipe: recipe)
-            recipeDetailsViewModels.updateToast(
-                value: Toast(
-                    style: .success,
-                    message: "\(recipe.name) added to favourites."
-                )
+            recipeDetailsViewModels.updatePopNotificationData(
+                data: PopNotificationData(
+                    title: "Marked as favourite.",
+                    message:  "\(recipe.name) has been added to favourites.",
+                    type: .success
+                ),
+                isPresented: true
             )
+            
             os.Logger().log("DEBUG: Added to favourite")
         }
-        recipeDetailsViewModels.isInFavourite =
-            await favouriteRecipesViewModel.checkIfIsInFavourites(recipe: recipe)
     }
     
     func removeFromFavourites() async {
         await favouriteRecipesViewModel.deleteFavouriteRecipe(recipe: recipe)
         recipeDetailsViewModels.recipe?.isInFavorite = false
-        recipeDetailsViewModels.updateToast(
-            value: Toast(
-                style: .warning,
-                message: "\(recipe.name) removed from favourites."
-            )
+        recipeDetailsViewModels.updatePopNotificationData(
+            data: PopNotificationData(
+                title: "Unmarked as favourite.",
+                message: "\(recipe.name) removed from favourites.",
+                type: .success
+            ),
+            isPresented: true
         )
         os.Logger().log("DEBUG: Removed from favourite")
     }
@@ -607,11 +658,11 @@ struct RecipeDetailsView: View {
 }
 
 #Preview {
-    if let recipe = RecipeModel.dummyList.first {
+    let recipe = RecipeModel.dummyList[1]
         NavigationStack{
             RecipeDetailsView(recipe: recipe)
                 .environmentObject(Router())
         }
-    }
+    
 
 }

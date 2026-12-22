@@ -20,256 +20,171 @@ struct LoginView: View {
     @FocusState var focusedInputField: LoginInputFields?
     @Environment(\.dismiss) var dismiss
     @Environment(\.showError) private var showError
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject var router: Router
     @StateObject var loginViewModel = LoginViewModel()
 
+    // Haptic triggers
+    @State private var successCount = 0
+    @State private var failureCount = 0
+
     let content = "LoginView"
 
+    private var isLoading: Bool { loginViewModel.loginState == .isLoading }
+    private var emailError: String { loginViewModel.loginErrors["email"] ?? "" }
+    private var passwordError: String { loginViewModel.loginErrors["password"] ?? "" }
+
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 10) {
-                VStack(spacing: 0) {
-                    Text("First things first")
-                        .font(.appFootnote)
-                        .foregroundStyle(.secondary)
+        List {
+            Section {
+                VStack(spacing: 16) {
+                    Image("login_illustration")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 160, height: 160)
+                        .accessibilityHidden(true)
 
-                    Text("Let's log you in")
-                        .font(.appLargeTitle)
-                }
-
-                Image("login_illustration")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 200, height: 200)
-
-                VStack(spacing: 10) {
-                    BorderedInputField(
-                        text: $loginViewModel.email,
-                        placeholder: "myemail@gmail.com",
-                        description: "Username/Email",
-                        error: loginViewModel.loginErrors["email"] ?? "",
-                        keyboardType: .emailAddress,
-                        onTextChange: { text in
-                            loginViewModel.updateEmail(value: text)
-                        }
-                    )
-                    .focused($focusedInputField, equals: .email)
-
-                    VStack(alignment: .trailing, spacing: 4) {
-                        BorderedPasswordField(
-                            password: $loginViewModel.password,
-                            placeholder: "MyP@ss10",
-                            description: "Password",
-                            error: loginViewModel.loginErrors["password"] ?? "",
-                            isSecure: loginViewModel.isSecure,
-                            onToggleAction: {
-                                loginViewModel.isSecure.toggle()
-                            },
-                            onTextChange: { text in
-                                loginViewModel.updatePassword(value: text)
-                            }
-                        )
-                        .focused($focusedInputField, equals: .password)
-
-                        Button {
-                            loginViewModel.updateIsShowSheet(value: true)
-                            loginViewModel.updateLoginSheets(value: .RESET_PASSWORD)
-                            MyFirebaseAnalytics.shared.logEvent(title: "show_reset_password", contentType: content)
-
-                        } label: {
-                            Text("Reset Password?")
-                                .font(.appBody)
-                                .foregroundColor(Color.theme.primaryColor)
-                        }
+                    VStack(spacing: 4) {
+                        Text("Welcome back")
+                            .font(.largeTitle.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                        
+                        Text("Log in to pick up where you left off.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-
-                    Button {
-                        MyFirebaseAnalytics.shared.logEvent(title: "navigete_to_register", contentType: content)
-                        router.push(.register(isBackButtonHidden: false))
-                    } label: {
-                        Text("Dont have account? \(Text("Create").foregroundColor(Color.theme.primaryColor))")
-                            .font(.appBody)
-                    }
-                    .foregroundColor(Color.theme.blackAndWhite)
-
-                }
-
-                CustomButton(
-                    buttonName: "Login",
-                    borderColor: Color.clear,
-                    isDisabled: !loginViewModel.isLoginEnabled,
-                    onTap: {
-                        Task {
-                            await loginViewModel.emailAndPasswordLogin(
-                                onSuccess: {
-                                    MyFirebaseAnalytics.shared.logEvent(
-                                        title: "email_login_success",
-                                        contentType: content
-                                    )
-                                    onLoginSuccess()
-                                },
-                                onFailure: { error in
-                                    MyFirebaseAnalytics.shared.logEvent(
-                                        title: "email_login_failed",
-                                        contentType: content
-                                    )
-                                    loginViewModel.updateIsShowAlertDialog(value: true)
-                                    loginViewModel.updateDialogEntity(
-                                        value: DialogEntity(
-                                            title: "Authentication Failed.",
-                                            message: error,
-                                            icon: "",
-                                            confirmButtonText: "Okay",
-                                            dismissButtonText: "",
-                                            onConfirm: {
-                                                loginViewModel.updateIsShowAlertDialog(value: false)
-                                                onLoginFailure(error)
-                                            },
-                                            onDismiss: {
-                                                loginViewModel.updateIsShowAlertDialog(value: false)
-                                            }
-                                        )
-                                    )
-                                }
-                            )
-                        }
-                    }
-                )
-                .padding(.top, 20)
-
-                Text("Or Login with")
-                    .font(.appFootnote)
-                    .foregroundStyle(.secondary)
-
-                HStack {
-                    SocialAuthItemView(
-                        image: "apple",
-                        onTap: {
-                            loginViewModel.updateIsShowAlertDialog(value: true)
-                            loginViewModel.updateDialogEntity(
-                                value: DialogEntity(
-                                    title: "Coming Soon!",
-                                    message: "Apple authentication is coming soon.",
-                                    icon: "",
-                                    confirmButtonText: "",
-                                    dismissButtonText: "Okay",
-                                    onConfirm: {
-                                        MyFirebaseAnalytics.shared.logEvent(
-                                            title: "confirm_apple_dialog",
-                                            contentType: content
-                                        )
-                                        loginViewModel.updateIsShowAlertDialog(value: false)
-                                    },
-                                    onDismiss: {
-                                        MyFirebaseAnalytics.shared.logEvent(
-                                            title: "dismiss_apple_dialog",
-                                            contentType: content
-                                        )
-                                        loginViewModel.updateIsShowAlertDialog(value: false)
-                                    }
-                                )
-                            )
-                        }
-                    )
-
-                    SocialAuthItemView(
-                        image: "google",
-                        onTap: {
-                            Task {
-                                await loginViewModel.googleAuthentication(
-                                    onSuccess: { _ in
-                                        Task {
-                                            MyFirebaseAnalytics.shared.logEvent(
-                                                title: "google_auth_success",
-                                                contentType: content
-                                            )
-                                            
-                                            loginViewModel.updatePopNotificationData(
-                                                data: PopNotificationData(
-                                                    title: "Login Success",
-                                                    message: "You have been authentication successfully using Google.",
-                                                    type: .success
-                                                ),
-                                                isPresented: true
-                                            )
-                                            await loginViewModel.sleep(nanoseconds: 1_000_000_000)
-                                            onLoginSuccess()
-                                        }
-                                    },
-                                    onFailure: { error in
-                                        MyFirebaseAnalytics.shared.logError(message: error, screen: content)
-                                        MyFirebaseAnalytics.shared.logEvent(
-                                            title: "google_auth_failed",
-                                            contentType: content
-                                        )
-
-                                        loginViewModel.updateIsShowAlertDialog(value: true)
-                                        loginViewModel.updateDialogEntity(
-                                            value: DialogEntity(
-                                                title: "Authentication Failed",
-                                                titleColor: Color.red,
-                                                message: error,
-                                                icon: "",
-                                                confirmButtonText: "",
-                                                dismissButtonText: "Okay",
-                                                onConfirm: {
-                                                    MyFirebaseAnalytics.shared.logEvent(
-                                                        title: "confirm_google_dialog",
-                                                        contentType: content
-                                                    )
-                                                    loginViewModel.updateIsShowAlertDialog(value: false)
-                                                },
-                                                onDismiss: {
-                                                    MyFirebaseAnalytics.shared.logEvent(
-                                                        title: "dismiss_google_dialog",
-                                                        contentType: content
-                                                    )
-                                                    loginViewModel.updateIsShowAlertDialog(value: false)
-                                                }
-                                            )
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    )
-
-                    SocialAuthItemView(
-                        image: "facebook",
-                        onTap: {
-                            loginViewModel.updateIsShowAlertDialog(value: true)
-                            loginViewModel.updateDialogEntity(
-                                value: DialogEntity(
-                                    title: "Coming Soon!",
-                                    message: "Facebook authentication is coming soon.",
-                                    icon: "",
-                                    confirmButtonText: "",
-                                    dismissButtonText: "Okay",
-                                    onConfirm: {
-                                        MyFirebaseAnalytics.shared.logEvent(
-                                            title: "confirm_facebook_dialog",
-                                            contentType: content
-                                        )
-                                        loginViewModel.updateIsShowAlertDialog(value: false)
-                                    },
-                                    onDismiss: {
-                                        MyFirebaseAnalytics.shared.logEvent(
-                                            title: "dismiss_facebook_dialog",
-                                            contentType: content
-                                        )
-                                        loginViewModel.updateIsShowAlertDialog(value: false)
-                                    }
-                                )
-                            )
-                        }
-                    )
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.bottom, 50)
-
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 32, trailing: 0))
+                .listRowSeparator(.hidden)
             }
-            .padding()
+            
+            Section {
+                FormFieldRow(
+                    kind: .text,
+                    text: $loginViewModel.email,
+                    title: "Email",
+                    placeholder: "Email",
+                    systemImage: "envelope.fill",
+                    errorMessage: emailError,
+                    isFocused: focusedInputField == .email,
+                    keyboardType: .emailAddress,
+                    textContentType: .username,
+                    submitLabel: .next,
+                    onSubmit: { focusedInputField = .password },
+                    onTextChange: { loginViewModel.updateEmail(value: $0) }
+                )
+                .focused($focusedInputField, equals: .email)
+                
+                FormFieldRow(
+                    kind: .secure,
+                    text: $loginViewModel.password,
+                    title: "Password",
+                    placeholder: "Password",
+                    systemImage: "lock.fill",
+                    errorMessage: passwordError,
+                    isFocused: focusedInputField == .password,
+                    isRevealed: !loginViewModel.isSecure,
+                    textContentType: .password,
+                    submitLabel: .go,
+                    onSubmit: { login() },
+                    onToggleReveal: { toggleRevealPassword() },
+                    onTextChange: { loginViewModel.updatePassword(value: $0) }
+                )
+                .focused($focusedInputField, equals: .password)
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !emailError.isEmpty {
+                        FormErrorLabel(message: emailError)
+                    }
+                    if !passwordError.isEmpty {
+                        FormErrorLabel(message: passwordError)
+                    }
+                    
+                    HStack {
+                        Spacer()
+                        
+                        Text("Forgot password?")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.theme.primaryColor)
+                            .tappableArea(
+                                onTap: {
+                                    focusedInputField = nil
+                                    loginViewModel.updateIsShowSheet(value: true)
+                                    loginViewModel.updateLoginSheets(value: .RESET_PASSWORD)
+                                    MyFirebaseAnalytics.shared.logEvent(title: "show_reset_password", contentType: content)
+                                }
+                            )
+                    }
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: emailError + passwordError)
+            }
+            
+            
+            
+            Section {
+                CustomButton(
+                    buttonName: "Login",
+                    isDisabled: !loginViewModel.isLoginEnabled,
+                    isLoading: isLoading,
+                    
+                    onTap: {
+                        login()
+                    }
+                )
+            } footer: {
+                HStack(spacing: 4) {
+                    Text("Don't have an account?")
+                    
+                    Text("Create one")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.theme.primaryColor)
+                        .tappableArea(
+                            onTap: {
+                                MyFirebaseAnalytics.shared.logEvent(title: "navigete_to_register", contentType: content)
+                                router.push(.register)
+                            }
+                        )
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+            
+            Section {
+                HStack(spacing: 16) {
+                    socialButton(title: "Continue with Apple", image: "apple") {
+                        showComingSoon(provider: "Apple", analyticsKey: "apple")
+                    }
+                    socialButton(title: "Continue with Google", image: "google") {
+                        googleLogin()
+                    }
+                    socialButton(title: "Continue with Facebook", image: "facebook") {
+                        showComingSoon(provider: "Facebook", analyticsKey: "facebook")
+                    }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } header: {
+                Text("Or continue with")
+                    .textCase(nil)
+                    .frame(maxWidth: .infinity)
+            }
+            
         }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
+        .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(.basedOnSize)
+        .allowsHitTesting(!isLoading)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .sensoryFeedback(.success, trigger: successCount)
+        .sensoryFeedback(.error, trigger: failureCount)
         .overlay {
             CustomPushNotificationView(
                 data: loginViewModel.states.popNotificationData,
@@ -279,70 +194,17 @@ struct LoginView: View {
         .sheet(isPresented: $loginViewModel.isShowSheet) {
             switch loginViewModel.sheetToShow {
             case .RESET_PASSWORD:
-                ResetPasswordSheet(
-                    email: $loginViewModel.resetEmail,
-                    resetEmailErrors: loginViewModel.resetEmailErrors,
-                    popNotificationData: loginViewModel.states.popNotificationData,
-                    isPopNotificationPresented: $loginViewModel.states.isPopNotificationPresented,
-                    isEmailValid: loginViewModel.isResetEmailButtonEnabled,
-                    isLoading: loginViewModel.resetPasswordState == .isLoading,
-                    onEmailChange: { newEmail in
-                        loginViewModel.updateResetEmail(value: newEmail)
-                    },
-                    onDismiss: {
-                        MyFirebaseAnalytics.shared.logEvent(title: "dismiss_email_reset_sheet", contentType: content)
-                        loginViewModel.updateIsShowSheet(value: false)
-                    },
-                    onSubmit: {
-                        MyFirebaseAnalytics.shared.logEvent(title: "submit_email_reset_sheet", contentType: content)
-                        Task {
-                            await loginViewModel.resetPassword(
-                                email: loginViewModel.resetEmail,
-                                onSuccess: {
-                                    MyFirebaseAnalytics.shared.logEvent(
-                                        title: "reset_password_success",
-                                        contentType: content
-                                    )
-                                    
-                                    loginViewModel.updatePopNotificationData(
-                                        data: PopNotificationData(
-                                            title: "Reset link sent successfully.",
-                                            message: "Please check your email.",
-                                            type: .success
-                                        ),
-                                        isPresented: true
-                                    )
-                                    loginViewModel.updateIsShowSheet(value: false)
-                                },
-                                onFailure: { error in
-                                    MyFirebaseAnalytics.shared.logError(message: error, screen: content)
-
-                                    loginViewModel.updatePopNotificationData(
-                                        data: PopNotificationData(
-                                            title: "Failed to send link",
-                                            message: error,
-                                            type: .error
-                                        ),
-                                        isPresented: true
-                                    )
-                                }
-                            )
-                        }
-                    }
-                )
-                .conditionalPresentationDetents(dents: [.medium, .large])
-
+                resetPasswordSheet
             }
         }
         .onAppear {
             MyFirebaseAnalytics.shared.logEvent(title: "login_appear", contentType: content)
-
+            
             os.Logger().debug("DEBUG: LocalState.isLogedIn \(LocalState.isLogedIn)")
             if LocalState.isLogedIn {
                 onLoginSuccess()
             }
         }
-        .fullScreenProgressOverlay(isShowing: loginViewModel.loginState == .isLoading)
         .customToolbar(
             title: "",
             onTapBack: {
@@ -356,46 +218,215 @@ struct LoginView: View {
             isPresented: $loginViewModel.isShowAlertDialog,
             onDismiss: {
                 MyFirebaseAnalytics.shared.logEvent(title: "login_dismiss_dialog", contentType: content)
-
-                if let onDismiss = loginViewModel.dialogEntity.onDismiss {
-                    onDismiss()
-                }
+                loginViewModel.dialogEntity.onDismiss?()
             },
             onConfirmation: {
                 MyFirebaseAnalytics.shared.logEvent(title: "login_confirm_dialog", contentType: content)
-
-                if let onConfirm = loginViewModel.dialogEntity.onConfirm {
-                    onConfirm()
-                }
+                loginViewModel.dialogEntity.onConfirm?()
             }
         )
-        /*
-        .overlay {
-            CustomAlertDialog(
-                isPresented: $loginViewModel.isShowAlertDialog,
-                title: loginViewModel.dialogEntity.title,
-                text: loginViewModel.dialogEntity.message,
-                confirmButtonText: loginViewModel.dialogEntity.confirmButtonText,
-                dismissButtonText: loginViewModel.dialogEntity.dismissButtonText,
-                imageName: loginViewModel.dialogEntity.icon,
-                onDismiss: {
-                    MyFirebaseAnalytics.shared.logEvent(title: "login_dismiss_dialog", contentType: content)
+    }
 
-                    if let onDismiss = loginViewModel.dialogEntity.onDismiss {
-                        onDismiss()
-                    }
+
+    private func socialButton(title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 32, height: 32)
+                .frame(maxWidth: .infinity, minHeight: 28)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.roundedRectangle(radius: Guidelines.cornerRadius))
+        .controlSize(.large)
+        .tint(.primary)
+        .accessibilityLabel(Text(title))
+    }
+
+    private var resetPasswordSheet: some View {
+        ResetPasswordSheet(
+            email: $loginViewModel.resetEmail,
+            resetEmailErrors: loginViewModel.resetEmailErrors,
+            popNotificationData: loginViewModel.states.popNotificationData,
+            isPopNotificationPresented: $loginViewModel.states.isPopNotificationPresented,
+            isEmailValid: loginViewModel.isResetEmailButtonEnabled,
+            isLoading: loginViewModel.resetPasswordState == .isLoading,
+            onEmailChange: { newEmail in
+                loginViewModel.updateResetEmail(value: newEmail)
+            },
+            onDismiss: {
+                MyFirebaseAnalytics.shared.logEvent(title: "dismiss_email_reset_sheet", contentType: content)
+                loginViewModel.updateIsShowSheet(value: false)
+            },
+            onSubmit: {
+                MyFirebaseAnalytics.shared.logEvent(title: "submit_email_reset_sheet", contentType: content)
+                Task { await submitPasswordReset() }
+            }
+        )
+        .conditionalPresentationDetents(dents: [.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+
+    private func toggleRevealPassword() {
+        let wasFocused = focusedInputField == .password
+        loginViewModel.isSecure.toggle()
+        if wasFocused {
+            Task { @MainActor in focusedInputField = .password }
+        }
+    }
+
+    private func focusFirstInvalidField() {
+        if loginViewModel.email.isEmpty || !emailError.isEmpty {
+            focusedInputField = .email
+        } else {
+            focusedInputField = .password
+        }
+    }
+
+    private func login() {
+        guard !isLoading else { return }
+        guard loginViewModel.isLoginEnabled else {
+            focusFirstInvalidField()
+            failureCount += 1
+            return
+        }
+        focusedInputField = nil
+
+        Task {
+            await loginViewModel.emailAndPasswordLogin(
+                onSuccess: {
+                    MyFirebaseAnalytics.shared.logEvent(title: "email_login_success", contentType: content)
+                    successCount += 1
+                    onLoginSuccess()
                 },
-                onConfirmation: {
-                    MyFirebaseAnalytics.shared.logEvent(title: "login_confirm_dialog", contentType: content)
-
-                    if let onConfirm = loginViewModel.dialogEntity.onConfirm {
-                        onConfirm()
-                    }
+                onFailure: { error in
+                    MyFirebaseAnalytics.shared.logEvent(title: "email_login_failed", contentType: content)
+                    failureCount += 1
+                    loginViewModel.updateIsShowAlertDialog(value: true)
+                    loginViewModel.updateDialogEntity(
+                        value: DialogEntity(
+                            title: "Authentication Failed.",
+                            message: error,
+                            icon: "",
+                            confirmButtonText: "Okay",
+                            dismissButtonText: "",
+                            onConfirm: {
+                                loginViewModel.updateIsShowAlertDialog(value: false)
+                                onLoginFailure(error)
+                            },
+                            onDismiss: {
+                                loginViewModel.updateIsShowAlertDialog(value: false)
+                            }
+                        )
+                    )
                 }
             )
         }
-        */
+    }
 
+    private func googleLogin() {
+        focusedInputField = nil
+
+        Task {
+            await loginViewModel.googleAuthentication(
+                onSuccess: { _ in
+                    Task {
+                        MyFirebaseAnalytics.shared.logEvent(title: "google_auth_success", contentType: content)
+                        successCount += 1
+
+                        loginViewModel.updatePopNotificationData(
+                            data: PopNotificationData(
+                                title: "Login Success",
+                                message: "You have been signed in successfully using Google.",
+                                type: .success
+                            ),
+                            isPresented: true
+                        )
+                        await loginViewModel.sleep(nanoseconds: 1_000_000_000)
+                        onLoginSuccess()
+                    }
+                },
+                onFailure: { error in
+                    MyFirebaseAnalytics.shared.logError(message: error, screen: content)
+                    MyFirebaseAnalytics.shared.logEvent(title: "google_auth_failed", contentType: content)
+                    failureCount += 1
+
+                    loginViewModel.updateIsShowAlertDialog(value: true)
+                    loginViewModel.updateDialogEntity(
+                        value: DialogEntity(
+                            title: "Authentication Failed",
+                            titleColor: Color.red,
+                            message: error,
+                            icon: "",
+                            confirmButtonText: "",
+                            dismissButtonText: "Okay",
+                            onConfirm: {
+                                MyFirebaseAnalytics.shared.logEvent(title: "confirm_google_dialog", contentType: content)
+                                loginViewModel.updateIsShowAlertDialog(value: false)
+                            },
+                            onDismiss: {
+                                MyFirebaseAnalytics.shared.logEvent(title: "dismiss_google_dialog", contentType: content)
+                                loginViewModel.updateIsShowAlertDialog(value: false)
+                            }
+                        )
+                    )
+                }
+            )
+        }
+    }
+
+    private func showComingSoon(provider: String, analyticsKey: String) {
+        focusedInputField = nil
+        loginViewModel.updateIsShowAlertDialog(value: true)
+        loginViewModel.updateDialogEntity(
+            value: DialogEntity(
+                title: "Coming Soon!",
+                message: "\(provider) authentication is coming soon.",
+                icon: "",
+                confirmButtonText: "",
+                dismissButtonText: "Okay",
+                onConfirm: {
+                    MyFirebaseAnalytics.shared.logEvent(title: "confirm_\(analyticsKey)_dialog", contentType: content)
+                    loginViewModel.updateIsShowAlertDialog(value: false)
+                },
+                onDismiss: {
+                    MyFirebaseAnalytics.shared.logEvent(title: "dismiss_\(analyticsKey)_dialog", contentType: content)
+                    loginViewModel.updateIsShowAlertDialog(value: false)
+                }
+            )
+        )
+    }
+
+    private func submitPasswordReset() async {
+        await loginViewModel.resetPassword(
+            email: loginViewModel.resetEmail,
+            onSuccess: {
+                MyFirebaseAnalytics.shared.logEvent(title: "reset_password_success", contentType: content)
+
+                loginViewModel.updatePopNotificationData(
+                    data: PopNotificationData(
+                        title: "Reset link sent successfully.",
+                        message: "Please check your email.",
+                        type: .success
+                    ),
+                    isPresented: true
+                )
+                loginViewModel.updateIsShowSheet(value: false)
+            },
+            onFailure: { error in
+                MyFirebaseAnalytics.shared.logError(message: error, screen: content)
+
+                loginViewModel.updatePopNotificationData(
+                    data: PopNotificationData(
+                        title: "Failed to send link",
+                        message: error,
+                        type: .error
+                    ),
+                    isPresented: true
+                )
+            }
+        )
     }
 }
 

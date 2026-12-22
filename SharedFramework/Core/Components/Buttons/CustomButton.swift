@@ -23,6 +23,7 @@ struct CustomButton: View {
 
     var foregroundStyle = Color.theme.blackAndWhite
     var backgroundColor = Color.theme.primaryColor
+    var iconBackgroundColor = Color.clear
     var borderColor = Color.theme.primaryColor
     var buttonNameColor = Color.theme.whiteColor
 
@@ -55,15 +56,20 @@ struct CustomButton: View {
             HStack(spacing: 8) {
                 if !leadingImage.isEmpty && !isLoading {
                     Image(leadingImage)
+                        .imageScale(.large)
+                        .foregroundColor(localButtonColor)
                 }
                 else if !leadingIcon.isEmpty && !isLoading {
                     Image(systemName: leadingIcon)
                         .imageScale(.large)
+                        .foregroundStyle(.white)
+                        .background(iconBackgroundColor)
                 }
                 
                 if isLoading {
                     ProgressView()
-                        .tint(.primary)
+                        .tint(localButtonColor)
+                        .controlSize(.regular)
                 }
 
                 if !buttonName.isEmpty {
@@ -72,18 +78,22 @@ struct CustomButton: View {
                         .foregroundColor(localButtonColor)
                         .fontWeight(.semibold)
                         .minimumScaleFactor(0.9)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 
                 if !trailingIcon.isEmpty {
                     Image(systemName: trailingIcon)
                         .imageScale(.large)
+                        .background(iconBackgroundColor)
                 }
                 if !trailingImage.isEmpty {
                     Image(trailingImage)
+                        .background(iconBackgroundColor)
                 }
             }
             .foregroundColor(foregroundStyle)
         }
+        .accessibilityValue(isLoading ? "Loading" : (isDisabled ? "Dimmed" : ""))
         .animation(.easeInOut(duration: 0.15), value: isDisabled)
         .glassButtonStyle(isFilled: isFilled)
         .buttonBorderShape(buttonBorderShape)
@@ -94,13 +104,29 @@ struct CustomButton: View {
     
 }
 
+//#Preview {
+//    CustomButton(
+//        buttonName: "Login With Email",
+//        isDisabled: true,
+//        isFilled: true,
+//        onTap: {
+//
+//        }
+//    )
+//    .padding()
+//}
+
+
 #Preview {
     CustomButton(
-        buttonName: "Login With Email",
-        isDisabled: true,
-        isFilled: true,
+        buttonName: "",
+        leadingIcon: "checkmark",
+        isDisabled: false,
+        isLoading: false,
+        buttonSizing: .fitted,
+        buttonBorderShape: .circle,
         onTap: {
-
+            
         }
     )
     .padding()
